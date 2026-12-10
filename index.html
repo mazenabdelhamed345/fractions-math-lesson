@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE MATH INTELLIGENCE CHALLENGE | الكسور – فهم الكسور وتطبيقاتها</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for clear Arabic classroom readability & Outfit for English mathematical terms -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Outfit', 'sans-serif'],
+          },
+          animation: {
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(0.9)', opacity: '0.4' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-5px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(5px, 0, 0)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-en {
+      font-family: 'Outfit', sans-serif;
+    }
+    /* Projector Zoom Mode for Classroom Smartboards */
+    body.projector-zoom {
+      font-size: 118%;
+    }
+    body.projector-zoom .projector-text-lg {
+      font-size: 1.45rem !important;
+      line-height: 2.1rem !important;
+    }
+    .app-bg {
+      background:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(168, 85, 247, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
+        #0b1120;
+    }
+    .card-surface {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .fraction-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      margin: 0 4px;
+    }
+    .fraction-stack .num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 5px 2px 5px;
+    }
+    .fraction-stack .den {
+      padding: 2px 5px 0 5px;
+    }
+    /* Print styles for student achievement certificate */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-printable, #certificate-printable * {
+        visibility: visible;
+      }
+      #certificate-printable {
+        position: fixed;
+        inset: 0;
+        background: #0f172a !important;
+        color: #ffffff !important;
+        padding: 2rem;
+        border: 4px solid #f59e0b !important;
+      }
+    }
+  </style>
+</head>
+<body class="app-bg min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- Toast Notification Stack (Replaces alert) -->
+  <div id="toast-stack" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Reset Confirmation Modal (Replaces confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="card-surface max-w-md w-full rounded-3xl p-6 border border-rose-500/40 shadow-2xl animate-pop text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl mx-auto">🔄</div>
+      <h3 class="text-xl font-black text-white">إعادة تعيين النشاط؟</h3>
+      <p id="reset-modal-desc" class="text-sm text-slate-300 leading-relaxed">
+        هل تريد إعادة ضبط النقاط والتقدم للبدء من جديد مع الصف؟
+      </p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeResetModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">إلغاء</button>
+        <button id="confirm-reset-btn" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow-lg">نعم، إعادة التعيين</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP CLASSROOM NAVIGATION BAR ==================== -->
+  <header id="top-navbar" class="sticky top-0 z-40 card-surface border-b border-slate-800 px-3 sm:px-6 py-2.5 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand & Lesson Title -->
+      <div class="flex items-center gap-3">
+        <button onclick="navigateTo('welcome')" class="flex items-center gap-2.5 text-right group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-en font-black text-lg shadow-md group-hover:scale-105 transition">
+            ½
+          </div>
+          <div>
+            <div class="font-en text-xs font-extrabold tracking-wider text-sky-400 uppercase">THE MATH INTELLIGENCE CHALLENGE</div>
+            <div class="text-xs sm:text-sm font-extrabold text-white">الكسور – فهم الكسور وتطبيقاتها</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Quick Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button onclick="navigateTo('welcome')" id="nav-btn-welcome" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition">
+          الرئيسية
+        </button>
+        <button onclick="navigateTo('lesson')" id="nav-btn-lesson" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition">
+          📘 شرح الكسور
+        </button>
+        <button onclick="navigateTo('hub')" id="nav-btn-hub" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition">
+          🧩 التحديات (8)
+        </button>
+        <button onclick="navigateTo('results')" id="nav-btn-results" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 transition">
+          🏆 النتائج والشهادة
+        </button>
+      </nav>
+
+      <!-- Score, Audio & Teacher Mode Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm" title="تفعيل/كتم المؤثرات الصوتية">
+          🔊
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-sky-950/90 border border-sky-500/40 flex items-center gap-1.5">
+          <span class="text-xs text-sky-300 font-bold">النقاط:</span>
+          <span id="global-score-display" class="font-en font-black text-base text-white">0</span>
+        </div>
+        <button id="teacher-mode-toggle" onclick="toggleTeacherMode()" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-400/40">
+          <span>👨‍🏫</span>
+          <span>وضع المعلم</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TEACHER PRESENTATION CONSOLE (Collapsible) ==================== -->
+    <div id="teacher-console" class="hidden max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-amber-500/30 animate-pop">
+      <div class="bg-amber-950/35 border border-amber-500/30 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs">Teacher Mode</span>
+          <span class="text-xs font-bold text-amber-200 hidden md:inline">لوحة التحكم الصفية للعرض على السبورة:</span>
+        </div>
+
+        <!-- Classroom Presentation Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tm-pause-btn" onclick="teacherTogglePause()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/30 text-xs font-bold transition">
+            ⏸️ إيقاف مؤقت
+          </button>
+          <button onclick="teacherToggleProjectorZoom()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-400/30 text-xs font-bold transition">
+            🔍 تكبير العرض
+          </button>
+          <button onclick="teacherRevealAnswer()" class="px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-400/40 text-xs font-bold transition">
+            👁️ إظهار الإجابة
+          </button>
+          <button onclick="teacherShowExplanation()" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-400/40 text-xs font-bold transition">
+            💡 عرض الشرح
+          </button>
+          <button onclick="navigateTo('results')" class="px-3 py-1.5 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-400/40 text-xs font-bold transition">
+            📊 النتيجة النهائية
+          </button>
+          <button onclick="openResetModal('all')" class="px-3 py-1.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 border border-rose-400/40 text-xs font-bold transition">
+            🔄 إعادة تعيين
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Jump Bar Across All 8 Challenges -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5">
+        <span class="text-[11px] text-amber-300/90 font-bold shrink-0 ml-1">انتقال سريع:</span>
+        <div id="tm-challenge-jumpers" class="flex items-center gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Classroom Pause Overlay Banner -->
+  <div id="pause-overlay" class="hidden fixed inset-x-0 top-28 z-30 max-w-lg mx-auto px-4">
+    <div class="bg-amber-500 text-slate-950 rounded-2xl p-4 shadow-2xl border-2 border-white flex items-center justify-between gap-4 animate-pop">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">⏸️</span>
+        <div>
+          <div class="font-black text-base">النشاط متوقف مؤقتاً للمناقشة الصفية</div>
+          <div class="text-xs font-bold opacity-85">يمكن للمعلم استئناف النشاط في أي لحظة</div>
+        </div>
+      </div>
+      <button onclick="teacherTogglePause()" class="px-4 py-2 rounded-xl bg-slate-950 text-white font-extrabold text-xs">
+        ▶️ استئناف
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION VIEWS ==================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ==================== VIEW 1: WELCOME SCREEN ==================== -->
+    <section id="view-welcome" class="max-w-7xl mx-auto w-full px-4 py-8 sm:py-12 space-y-10">
+      <!-- Hero Card -->
+      <div class="card-surface rounded-3xl p-6 sm:p-10 border border-sky-500/25 shadow-2xl relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-extrabold">
+              <span>📐 الرياضيات • Mathematics</span>
+              <span>|</span>
+              <span>المرحلة الإعدادية • Middle School</span>
+            </div>
+
+            <h1 class="font-en font-black text-3xl sm:text-5xl tracking-tight bg-gradient-to-l from-sky-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent leading-tight">
+              THE MATH INTELLIGENCE CHALLENGE
+            </h1>
+            <p class="font-en text-sm sm:text-base font-bold uppercase tracking-widest text-indigo-300">
+              Learn Mathematics. Explore Every Intelligence.
+            </p>
+
+            <div class="pt-1">
+              <h2 class="text-2xl sm:text-4xl font-black text-white">
+                الكسور – فهم الكسور وتطبيقاتها
+              </h2>
+              <p class="font-en text-base sm:text-lg font-bold text-slate-400 mt-0.5">
+                Fractions – Understanding Fractions
+              </p>
+            </div>
+
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+              درس تفاعلي متكامل يجمع بين <strong class="text-white">المفاهيم الرياضية الدقيقة</strong> و<strong class="text-sky-300">نظرية الذكاءات المتعددة لهوارد غاردنر</strong>؛ ليتعلّم كل طالب الكسور بالطريقة التي تناسب قدراته اللغوية، المنطقية، البصرية، الحركية، الموسيقية، الاجتماعية، الذاتية، والطبيعية!
+            </p>
+
+            <!-- Primary Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-3">
+              <button onclick="navigateTo('lesson')" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-base sm:text-lg shadow-xl transition flex items-center gap-2.5">
+                <span>📘 ابدأ بشرح الدرس والمختبر</span>
+                <span>←</span>
+              </button>
+              <button onclick="navigateTo('hub')" class="px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm sm:text-base border border-slate-600 transition">
+                🧩 انتقل للتحديات الثمانية
+              </button>
+              <button onclick="enableTeacherAndStart()" class="px-5 py-4 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-extrabold text-sm transition">
+                👨‍🏫 وضع العرض الصفي للمعلم
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Visual Preview Card -->
+          <div class="lg:col-span-5 bg-slate-900/90 rounded-3xl p-6 border border-slate-800 text-center space-y-4">
+            <div class="text-xs font-bold text-sky-400">نموذج بصري تفاعلي للكسر • Visual Fraction Model</div>
+            <svg viewBox="0 0 220 150" class="w-56 h-40 mx-auto animate-float">
+              <!-- Circle 3/4 -->
+              <circle cx="70" cy="75" r="52" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+              <path d="M70,75 L70,23 A52,52 0 1,1 18,75 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+              <line x1="70" y1="23" x2="70" y2="127" stroke="#bae6fd" stroke-width="2"/>
+              <line x1="18" y1="75" x2="122" y2="75" stroke="#bae6fd" stroke-width="2"/>
+              <!-- Fraction Symbol -->
+              <text x="168" y="64" fill="#38bdf8" font-size="34" font-weight="900" text-anchor="middle" font-family="Outfit">3</text>
+              <line x1="146" y1="75" x2="190" y2="75" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+              <text x="168" y="108" fill="#34d399" font-size="34" font-weight="900" text-anchor="middle" font-family="Outfit">4</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-sky-500/15 border border-sky-400/30 rounded-xl p-2.5">
+                <div class="font-extrabold text-sky-300">البسط (Numerator)</div>
+                <div class="text-slate-300 mt-0.5">عدد الأجزاء المظللة (3)</div>
+              </div>
+              <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-xl p-2.5">
+                <div class="font-extrabold text-emerald-300">المقام (Denominator)</div>
+                <div class="text-slate-300 mt-0.5">إجمالي الأجزاء المتساوية (4)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Objectives Section -->
+      <div class="card-surface rounded-3xl p-6 sm:p-8 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Learning Objectives</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">الأهداف التعليمية للدرس</h3>
+          </div>
+          <span class="text-xs text-slate-400">بنهاية هذا الدرس سيكون الطالب قادراً على:</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-en font-black text-sm flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="font-bold text-sm text-white">فهم معنى الكسر</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Understand what a fraction represents</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 font-en font-black text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="font-bold text-sm text-white">تحديد البسط والمقام</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Identify numerator & denominator</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 font-en font-black text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="font-bold text-sm text-white">تمثيل الكسور بصرياً</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Represent fractions visually</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 font-en font-black text-sm flex items-center justify-center shrink-0">4</span>
+            <div>
+              <div class="font-bold text-sm text-white">مقارنة الكسور البسيطة</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Compare simple fractions</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 font-en font-black text-sm flex items-center justify-center shrink-0">5</span>
+            <div>
+              <div class="font-bold text-sm text-white">الكسور المتكافئة</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Recognize equivalent fractions</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 font-en font-black text-sm flex items-center justify-center shrink-0">6</span>
+            <div>
+              <div class="font-bold text-sm text-white">جمع وطرح الكسور المتشابهة</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Add & subtract like fractions</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex items-start gap-3 sm:col-span-2">
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 font-en font-black text-sm flex items-center justify-center shrink-0">7</span>
+            <div>
+              <div class="font-bold text-sm text-white">تطبيق الكسور في مواقف حياتية واقعية</div>
+              <div class="font-en text-[11px] text-slate-400 mt-0.5">Apply fractions to real-life situations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Intelligences Overview Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4 px-1">
+          <h3 class="text-lg sm:text-xl font-black text-white">تعلّم الكسور عبر الذكاءات الثمانية (Gardner's 8 Intelligences)</h3>
+          <span class="text-xs text-slate-400">انقر على أي ذكاء لبدء نشاطه مباشرة</span>
+        </div>
+        <div id="welcome-intelligences-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE LESSON & VISUAL LAB ==================== -->
+    <section id="view-lesson" class="hidden max-w-6xl mx-auto w-full px-4 py-8 space-y-6">
+      <div class="card-surface rounded-3xl p-6 sm:p-8 border border-sky-500/25">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-extrabold text-sky-400 uppercase tracking-wider">Interactive Concept Guide</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">الشرح التفاعلي لمفاهيم الكسور</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">استكشف المفاهيم الأربعة الأساسية للكسور وتفاعل مع النماذج البصرية قبل بدء التحديات.</p>
+          </div>
+          <button onclick="startChallenge(1)" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg transition">
+            انتقل إلى التحديات الثمانية ←
+          </button>
+        </div>
+
+        <!-- Lesson Concept Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+          <button onclick="switchLessonTab(0)" id="ltab-0" class="lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-sky-600 text-white border-sky-400">
+            1. البسط والمقام (Fraction Lab)
+          </button>
+          <button onclick="switchLessonTab(1)" id="ltab-1" class="lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800">
+            2. الكسور المتكافئة (Equivalence)
+          </button>
+          <button onclick="switchLessonTab(2)" id="ltab-2" class="lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800">
+            3. مقارنة الكسور (Comparison)
+          </button>
+          <button onclick="switchLessonTab(3)" id="ltab-3" class="lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800">
+            4. جمع وطرح الكسور (+ / -)
+          </button>
+        </div>
+
+        <!-- Dynamic Lesson Tab Body -->
+        <div id="lesson-tab-content" class="bg-slate-900/80 rounded-3xl p-5 sm:p-8 border border-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 8 INTELLIGENCES CHALLENGE HUB ==================== -->
+    <section id="view-hub" class="hidden max-w-7xl mx-auto w-full px-4 py-8 space-y-6">
+      <div class="card-surface rounded-3xl p-6 sm:p-8 border border-indigo-500/25 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-indigo-400 uppercase tracking-wider">8 Multiple Intelligences Stations</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">محطات التحديات الثمانية للكسور</h2>
+          <p class="text-sm text-slate-300 mt-1">كل تحدٍّ يقدّم تجربة مختلفة لتعلّم وتطبيق الكسور باستخدام أحد الذكاءات الثمانية.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-700 text-center">
+            <div id="hub-progress-text" class="font-en font-black text-xl text-emerald-400">0 / 8</div>
+            <div class="text-[11px] text-slate-400">تحديات مكتملة</div>
+          </div>
+          <button onclick="navigateTo('results')" class="px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition">
+            لوحة النتائج والشهادة 🏆
+          </button>
+        </div>
+      </div>
+
+      <div id="hub-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: ACTIVE CHALLENGE STAGE ==================== -->
+    <section id="view-stage" class="hidden max-w-5xl mx-auto w-full px-4 py-6 sm:py-8 flex-1 flex flex-col space-y-5">
+      <!-- Challenge Header Card -->
+      <div id="stage-banner" class="card-surface rounded-3xl p-5 sm:p-6 border transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="stage-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg shrink-0"></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white/10 text-white">CHALLENGE 1 / 8</span>
+                <span id="stage-en-title" class="font-en text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">LINGUISTIC INTELLIGENCE</span>
+              </div>
+              <h2 id="stage-ar-title" class="text-xl sm:text-2xl font-black text-white mt-0.5">الذكاء اللغوي</h2>
+              <p id="stage-subtitle" class="text-xs sm:text-sm text-slate-300">تحدي الكلمات والمفاهيم الرياضية</p>
+            </div>
+          </div>
+
+          <!-- Task Step & Optional Timer -->
+          <div class="flex items-center gap-3 mr-auto sm:mr-0">
+            <div id="stage-timer-pill" class="hidden items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-300">
+              <span>⏱️</span>
+              <span id="stage-timer-text" class="font-en font-black text-lg">60s</span>
+            </div>
+            <div class="bg-slate-900/90 px-4 py-2 rounded-2xl border border-slate-700 text-center">
+              <div class="text-[11px] text-slate-400">السؤال / النشاط</div>
+              <div id="stage-step-text" class="font-en font-black text-base text-white">1 / 3</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full mt-4 overflow-hidden">
+          <div id="stage-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 33%"></div>
+        </div>
+
+        <!-- Classroom Teacher Instruction Accordion (Visible in Teacher Mode or Toggleable) -->
+        <div class="mt-4 pt-3 border-t border-slate-800/90">
+          <button onclick="toggleTeacherGuideBox()" class="flex items-center justify-between w-full text-right text-xs font-extrabold text-amber-300 hover:text-amber-200">
+            <span class="flex items-center gap-2">
+              <span>👨‍🏫</span>
+              <span>إرشادات المعلم لإدارة هذا النشاط داخل الصف (Classroom Teacher Guide)</span>
+            </span>
+            <span id="teacher-guide-arrow">▼</span>
+          </button>
+          <div id="teacher-guide-content" class="mt-2.5 bg-amber-950/30 border border-amber-500/30 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-100/95 leading-relaxed">
+            <!-- Injected per intelligence -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Task Card -->
+      <div id="stage-task-box" class="card-surface rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-between border border-slate-800 shadow-2xl">
+        <!-- Task Content Injected Here -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: RESULTS DASHBOARD & ACHIEVEMENT CERTIFICATE ==================== -->
+    <section id="view-results" class="hidden max-w-6xl mx-auto w-full px-4 py-8 space-y-8">
+      <!-- Summary KPI Header -->
+      <div class="card-surface rounded-3xl p-6 sm:p-8 border border-emerald-500/30 text-center space-y-5">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold">
+          <span>📊</span>
+          <span>لوحة تحليل الأداء • THE MATH INTELLIGENCE CHALLENGE</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">ملخص إنجازك في درس الكسور</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">مجموع النقاط</div>
+            <div id="res-kpi-score" class="font-en text-3xl sm:text-4xl font-black text-sky-400 mt-1">0 / 800</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">التحديات المكتملة</div>
+            <div id="res-kpi-completed" class="font-en text-3xl sm:text-4xl font-black text-emerald-400 mt-1">0 / 8</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">أبرز أسلوب تعلّم متألق</div>
+            <div id="res-kpi-top" class="text-lg sm:text-xl font-black text-amber-300 mt-1.5">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Performance Breakdown Across All 8 Intelligences -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SVG Radar Chart -->
+        <div class="lg:col-span-5 card-surface rounded-3xl p-6 border border-slate-800 flex flex-col items-center justify-center">
+          <h3 class="text-lg font-black text-white self-start">المخطط البصري للذكاءات الثمانية</h3>
+          <p class="text-xs text-slate-400 self-start mb-4">توزيع درجاتك عبر طرق تعلّم الكسور المختلفة</p>
+          <div id="res-radar-container" class="w-full max-w-[320px] aspect-square"></div>
+        </div>
+
+        <!-- Horizontal Performance Bars -->
+        <div class="lg:col-span-7 card-surface rounded-3xl p-6 border border-slate-800 space-y-4">
+          <div>
+            <h3 class="text-lg font-black text-white">تحليل الأداء في كل ذكاء</h3>
+            <p class="text-xs text-slate-400">نسبة الإتقان المحققة في كل تحدٍّ من تحديات الكسور</p>
+          </div>
+          <div id="res-bars-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Educational Disclaimer (Required Rule 7) -->
+      <div class="card-surface rounded-2xl p-5 border border-sky-500/30 bg-sky-950/20 flex items-start gap-3">
+        <span class="text-2xl">🎓</span>
+        <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          <strong class="text-sky-300">توضيح تربوي مهم:</strong>
+          هذا التطبيق التعليمي لا يدّعي قياس ذكاء الطالب أو تشخيص قدراته العقلية بشكل علمي قطعي، وإنما يقدّم <strong>ثماني طرق تعليمية متنوعة</strong> لفهم الكسور وإظهار الاستيعاب الرياضي بما يناسب ميول كل متعلم.
+        </div>
+      </div>
+
+      <!-- Student Achievement Certificate -->
+      <div id="certificate-printable" class="card-surface rounded-3xl p-6 sm:p-10 border-2 border-amber-400/50 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/60 shadow-2xl text-center space-y-5 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <label for="student-name-input" class="text-xs font-bold text-amber-300">اسم الطالب / الطالبة للشهادة:</label>
+          <input id="student-name-input" type="text" placeholder="اكتب اسمك هنا..." oninput="updateCertificateName(this.value)" class="px-4 py-2 rounded-xl bg-slate-800/90 border border-amber-400/40 text-white text-sm font-bold text-center focus:outline-none focus:border-amber-300" />
+        </div>
+
+        <div class="border border-amber-400/30 rounded-2xl p-6 sm:p-8 space-y-4 bg-slate-950/40">
+          <!-- Gold Ribbon SVG -->
+          <svg viewBox="0 0 80 80" class="w-16 h-16 mx-auto">
+            <circle cx="40" cy="34" r="24" fill="#F59E0B" stroke="#FEF08A" stroke-width="3"/>
+            <polygon points="30,54 24,76 40,68 56,76 50,54" fill="#D97706"/>
+            <text x="40" y="40" fill="#0F172A" font-size="18" font-weight="900" text-anchor="middle" font-family="Outfit">½</text>
+          </svg>
+
+          <div class="font-en text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-400">
+            CERTIFICATE OF MATHEMATICAL ACHIEVEMENT
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-white">شهادة إنجاز وتفوّق في الرياضيات</h3>
+          <p class="text-sm text-slate-300">تُمنح هذه الشهادة بكل فخر إلى الطالب/ة المبدع/ة:</p>
+          <div id="cert-student-name" class="text-2xl sm:text-3xl font-black text-amber-300 py-1 border-b border-dashed border-amber-400/40 max-w-md mx-auto">
+            طالب/ة الصف الإعدادي المتميز
+          </div>
+          <p class="text-sm text-slate-200 max-w-xl mx-auto leading-relaxed">
+            لإتمامه بنجاح أنشطة درس <strong class="text-sky-300">«الكسور – فهم الكسور وتطبيقاتها»</strong> عبر مسارات نظرية الذكاءات المتعددة، محققاً رصيداً قدره <strong id="cert-score-val" class="font-en text-emerald-300">0 / 800</strong> نقطة.
+          </p>
+          <div class="pt-3 flex flex-wrap items-center justify-around gap-4 text-xs text-slate-400">
+            <div>البرنامج: <span class="font-en font-bold text-slate-200">THE MATH INTELLIGENCE CHALLENGE</span></div>
+            <div>التاريخ: <span id="cert-date-val" class="font-en font-bold text-slate-200"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Action Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pb-8">
+        <button onclick="window.print()" class="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          🖨️ طباعة الشهادة
+        </button>
+        <button onclick="copySummaryToClipboard()" class="px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm shadow-lg transition">
+          📋 نسخ ملخص النتائج
+        </button>
+        <button onclick="navigateTo('hub')" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+          العودة للتحديات الثمانية
+        </button>
+        <button onclick="openResetModal('all')" class="px-6 py-3.5 rounded-2xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 font-bold text-sm transition">
+          إعادة الدرس بالكامل 🔄
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================================
+       1. SYNTHESIZED AUDIO ENGINE (Web Audio API — Zero External Dependencies)
+       ============================================================================ */
+    const AudioFX = {
+      ctx: null,
+      enabled: true,
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq = 520, dur = 0.18, type = 'triangle', vol = 0.16) {
+        if (!this.enabled) return;
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + dur);
+        } catch (e) { /* Safe fallback */ }
+      },
+      clap() {
+        // Crisp percussive clap-like burst
+        this.tone(720, 0.08, 'square', 0.12);
+        setTimeout(() => this.tone(480, 0.09, 'triangle', 0.14), 20);
+      },
+      correct() {
+        this.tone(523.25, 0.14, 'triangle', 0.18);
+        setTimeout(() => this.tone(659.25, 0.14, 'triangle', 0.18), 100);
+        setTimeout(() => this.tone(783.99, 0.25, 'triangle', 0.2), 200);
+      },
+      wrong() {
+        this.tone(240, 0.18, 'sawtooth', 0.11);
+        setTimeout(() => this.tone(195, 0.24, 'sawtooth', 0.11), 150);
+      },
+      click() {
+        this.tone(620, 0.05, 'sine', 0.07);
+      }
+    };
+
+    function toggleSound() {
+      AudioFX.enabled = !AudioFX.enabled;
+      document.getElementById('sound-toggle-btn').textContent = AudioFX.enabled ? '🔊' : '🔇';
+      showToast(AudioFX.enabled ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم الصوت (التشغيل البصري مستمر)');
+    }
+
+    /* ============================================================================
+       2. EIGHT INTELLIGENCES CONFIGURATION & TEACHER CLASSROOM GUIDES
+       ============================================================================ */
+    const INTELLIGENCES = [
+      {
+        id: 1,
+        key: 'linguistic',
+        arName: 'الذكاء اللغوي',
+        enName: 'Linguistic Intelligence',
+        activityTitle: 'صياغة المفاهيم والتعريفات الرياضية بالكلمات',
+        color: '#3B82F6',
+        desc: 'التعبير الدقيق عن معنى الكسر والبسط والمقام باللغة العربية والمصطلحات الإنجليزية.',
+        teacherGuide: 'اطلب من 3 طلاب قراءة تعريف الكسر بصوت جهوري، وناقش معهم الفرق بين كلمة "البسط" (Numerator) و"المقام" (Denominator) في الجمل الرياضية.',
+        icon: '📖'
+      },
+      {
+        id: 2,
+        key: 'logical',
+        arName: 'الذكاء المنطقي الرياضي',
+        enName: 'Logical-Mathematical Intelligence',
+        activityTitle: 'ألغاز المقارنة والتكافؤ والعمليات الحسابية',
+        color: '#10B981',
+        desc: 'استنتاج العلاقات بين الكسور، مقارنة الأحجام، وحل أنماط الكسور المتتالية.',
+        teacherGuide: 'شجّع الطلاب على تفسير سبب كون 1/2 أكبر من 1/4 منطقياً (كلما زاد عدد الأجزاء المتساوية قلّ حجم الجزء الواحد) قبل اختيار الإجابة.',
+        icon: '🧮'
+      },
+      {
+        id: 3,
+        key: 'spatial',
+        arName: 'الذكاء البصري المكاني',
+        enName: 'Visual-Spatial Intelligence',
+        activityTitle: 'النماذج الهندسية الملونة وأشرطة الكسور',
+        color: '#8B5CF6',
+        desc: 'قراءة الدوائر والمستطيلات المقسمة ومطابقة الأشكال البصرية مع قيمها الكسرية.',
+        teacherGuide: 'أشر على السبورة إلى أن شرط كتابة الكسر هو تساوي مساحة الأجزاء، ثم اطلب من الطلاب تحديد الكسر المظلل بصرياً.',
+        icon: '🎨'
+      },
+      {
+        id: 4,
+        key: 'kinesthetic',
+        arName: 'الذكاء الجسدي الحركي',
+        enName: 'Bodily-Kinesthetic Intelligence',
+        activityTitle: 'التمثيل الحركي للكسور في مجموعات صفية',
+        color: '#F97316',
+        desc: 'تشكيل مجموعات طلابية في الصف لتمثيل الكسور 1/2 و 1/3 و 1/4 بالحركة والاصطفاف.',
+        teacherGuide: 'أوقف 4 أو 6 طلاب أمام السبورة، واطلب من نصفهم (1/2) أو ثلثهم (1/3) الخطو للأمام أو رفع أيديهم ليرى الصف الكسر مجسّداً بالحركة!',
+        icon: '🏃‍♂️'
+      },
+      {
+        id: 5,
+        key: 'musical',
+        arName: 'الذكاء الموسيقي',
+        enName: 'Musical Intelligence',
+        activityTitle: 'إيقاعات التصفيق وتقسيم النبضات الزمنية',
+        color: '#EC4899',
+        desc: 'تحويل المازورة الإيقاعية والصفقات المتساوية إلى كسور رياضية دقيقة.',
+        teacherGuide: 'صفّق مع طلاب الصف 4 صفقات منتظمة (1 - 2 - 3 - 4) بحيث تمثل كل صفقة 1/4 من الإيقاع، ثم استبدل بعض الصفقات بسكتة زمنية.',
+        icon: '🥁'
+      },
+      {
+        id: 6,
+        key: 'interpersonal',
+        arName: 'الذكاء الاجتماعي',
+        enName: 'Interpersonal Intelligence',
+        activityTitle: 'التعاون الجماعي وتقاسم الموارد بعدالة',
+        color: '#06B6D4',
+        desc: 'مناقشة مواقف حياتية لتقاسم البيتزا والكعك وتوزيع المهام داخل الفريق.',
+        teacherGuide: 'قسّم الفصل إلى مجموعات ثنائية أو رباعية، وامنحهم دقيقة للتشاور والاتفاق على الحل العادل لمشكلة تقاسم البيتزا.',
+        icon: '🤝'
+      },
+      {
+        id: 7,
+        key: 'intrapersonal',
+        arName: 'الذكاء الذاتي',
+        enName: 'Intrapersonal Intelligence',
+        activityTitle: 'التأمل الفردي وتقييم الفهم الشخصي',
+        color: '#6366F1',
+        desc: 'تحديد نقاط القوة الشخصية في درس الكسور والتخطيط لتطوير المهارات الذاتية.',
+        teacherGuide: 'اطلب من كل طالب الإجابة بهدوء وبشكل فردي دون حكم بالصواب أو الخطأ على أسئلة التأمل الذاتي لتعزيز ثقته بنفسه.',
+        icon: '🪞'
+      },
+      {
+        id: 8,
+        key: 'naturalistic',
+        arName: 'الذكاء الطبيعي',
+        enName: 'Naturalistic Intelligence',
+        activityTitle: 'استكشاف الكسور في الفواكه والنباتات والطبيعة',
+        color: '#22C55E',
+        desc: 'ملاحظة فصوص البرتقال وبتلات الزهور وتقسيمات الحدائق الطبيعية ككسور.',
+        teacherGuide: 'اربط الرياضيات بالبيئة المحيطة من خلال تقسيم ثمرة برتقال أو عدّ بتلات الزهور وتصنيف أحواض الحديقة المدرسية.',
+        icon: '🌿'
+      }
+    ];
+
+    /* ============================================================================
+       3. GLOBAL APPLICATION & TEACHER MODE STATE
+       ============================================================================ */
+    const AppState = {
+      currentView: 'welcome',
+      teacherMode: false,
+      paused: false,
+      projectorZoom: false,
+      currentChallengeId: 1,
+      currentStepIdx: 0,
+      tempChallengeScore: 0,
+      scores: {
+        linguistic: null,
+        logical: null,
+        spatial: null,
+        kinesthetic: null,
+        musical: null,
+        interpersonal: null,
+        intrapersonal: null,
+        naturalistic: null
+      },
+      reflectionNotes: {
+        strongestConcept: '',
+        growthArea: ''
+      },
+      timerId: null,
+      timeLeft: 0,
+      currentTaskRevealFn: null,
+      currentTaskExplainFn: null
+    };
+
+    function getTotalScore() {
+      return Object.values(AppState.scores).reduce((acc, v) => acc + (v || 0), 0);
+    }
+
+    function getCompletedChallengesCount() {
+      return Object.values(AppState.scores).filter(v => v !== null).length;
+    }
+
+    /* ============================================================================
+       4. TOASTS, MODALS & NAVIGATION
+       ============================================================================ */
+    function showToast(message) {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'card-surface border border-sky-400/40 text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold animate-pop flex items-center gap-2';
+      el.innerHTML = `<span class="text-sky-400">✦</span><span>${message}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    let pendingResetScope = 'all';
+    function openResetModal(scope = 'all') {
+      pendingResetScope = scope;
+      const desc = document.getElementById('reset-modal-desc');
+      desc.textContent = scope === 'all'
+        ? 'سيتم مسح جميع النقاط والتقدم في التحديات الثمانية للبدء من جديد.'
+        : 'سيتم إعادة تشغيل هذا التحدي من السؤال الأول.';
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('confirm-reset-btn').onclick = () => {
+      closeResetModal();
+      stopTimer();
+      if (pendingResetScope === 'all') {
+        Object.keys(AppState.scores).forEach(k => AppState.scores[k] = null);
+        updateGlobalScoreUI();
+        showToast('تمت إعادة تعيين الدرس بالكامل بنجاح');
+        navigateTo('welcome');
+      } else {
+        startChallenge(AppState.currentChallengeId);
+      }
+    };
+
+    function navigateTo(view) {
+      stopTimer();
+      AppState.currentView = view;
+      ['welcome', 'lesson', 'hub', 'stage', 'results'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      // Highlight active nav button
+      ['welcome', 'lesson', 'hub', 'results'].forEach(nav => {
+        const btn = document.getElementById(`nav-btn-${nav}`);
+        if (btn) {
+          if (nav === view) {
+            btn.classList.add('ring-2', 'ring-sky-400', 'text-white');
+          } else {
+            btn.classList.remove('ring-2', 'ring-sky-400', 'text-white');
+          }
+        }
+      });
+
+      if (view === 'lesson') switchLessonTab(0);
+      if (view === 'hub') renderHubCards();
+      if (view === 'results') renderResultsDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateGlobalScoreUI() {
+      document.getElementById('global-score-display').textContent = getTotalScore();
+      renderTeacherJumpers();
+    }
+
+    /* ============================================================================
+       5. TEACHER PRESENTATION MODE CONTROLS
+       ============================================================================ */
+    function toggleTeacherMode(forceState = null) {
+      AudioFX.click();
+      AppState.teacherMode = forceState !== null ? forceState : !AppState.teacherMode;
+      const consoleEl = document.getElementById('teacher-console');
+      const btn = document.getElementById('teacher-mode-toggle');
+
+      if (AppState.teacherMode) {
+        consoleEl.classList.remove('hidden');
+        btn.classList.add('bg-amber-500', 'text-slate-950');
+        btn.classList.remove('bg-amber-500/15', 'text-amber-300');
+        renderTeacherJumpers();
+        showToast('تم تفعيل وضع العرض الصفي للمعلم (Teacher Mode)');
+      } else {
+        consoleEl.classList.add('hidden');
+        btn.classList.remove('bg-amber-500', 'text-slate-950');
+        btn.classList.add('bg-amber-500/15', 'text-amber-300');
+        if (AppState.paused) teacherTogglePause();
+      }
+    }
+
+    function enableTeacherAndStart() {
+      toggleTeacherMode(true);
+      navigateTo('lesson');
+    }
+
+    function renderTeacherJumpers() {
+      const container = document.getElementById('tm-challenge-jumpers');
+      if (!container) return;
+      container.innerHTML = INTELLIGENCES.map(intel => {
+        const done = AppState.scores[intel.key] !== null;
+        return `<button onclick="startChallenge(${intel.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition whitespace-nowrap ${done ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'}">
+          ${intel.id}. ${intel.arName.replace('الذكاء ', '')}
+        </button>`;
+      }).join('');
+    }
+
+    function teacherTogglePause() {
+      AppState.paused = !AppState.paused;
+      const overlay = document.getElementById('pause-overlay');
+      const btn = document.getElementById('tm-pause-btn');
+      if (AppState.paused) {
+        overlay.classList.remove('hidden');
+        btn.textContent = '▶️ استئناف';
+      } else {
+        overlay.classList.add('hidden');
+        btn.textContent = '⏸️ إيقاف مؤقت';
+      }
+    }
+
+    function teacherToggleProjectorZoom() {
+      AppState.projectorZoom = !AppState.projectorZoom;
+      document.body.classList.toggle('projector-zoom', AppState.projectorZoom);
+      showToast(AppState.projectorZoom ? 'تم تكبير الخط للعرض على السبورة' : 'تمت استعادة الحجم القياسي');
+    }
+
+    function teacherRevealAnswer() {
+      if (AppState.currentView !== 'stage') {
+        showToast('انتقل إلى أحد التحديات الثمانية لإظهار الإجابة');
+        return;
+      }
+      if (typeof AppState.currentTaskRevealFn === 'function') {
+        AppState.currentTaskRevealFn();
+        showToast('تم تمييز الإجابة الصحيحة للطلاب');
+      } else {
+        showToast('هذا النشاط تأملي مفتوح أو تفاعلي مباشر');
+      }
+    }
+
+    function teacherShowExplanation() {
+      if (AppState.currentView !== 'stage') {
+        navigateTo('lesson');
+        return;
+      }
+      if (typeof AppState.currentTaskExplainFn === 'function') {
+        AppState.currentTaskExplainFn();
+      } else {
+        showToast('اختر إجابة أو أظهر الإجابة لعرض الشرح الرياضي');
+      }
+    }
+
+    function toggleTeacherGuideBox() {
+      const box = document.getElementById('teacher-guide-content');
+      const arrow = document.getElementById('teacher-guide-arrow');
+      const hidden = box.classList.toggle('hidden');
+      arrow.textContent = hidden ? '◀' : '▼';
+    }
+
+    /* ============================================================================
+       6. COUNTDOWN TIMER SYSTEM (Respects Teacher Pause)
+       ============================================================================ */
+    function stopTimer() {
+      if (AppState.timerId) {
+        clearInterval(AppState.timerId);
+        AppState.timerId = null;
+      }
+      const pill = document.getElementById('stage-timer-pill');
+      if (pill) {
+        pill.classList.add('hidden');
+        pill.classList.remove('flex');
+      }
+    }
+
+    function startTimer(seconds, onExpire) {
+      stopTimer();
+      AppState.timeLeft = seconds;
+      const pill = document.getElementById('stage-timer-pill');
+      const txt = document.getElementById('stage-timer-text');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      txt.textContent = `${seconds}s`;
+
+      AppState.timerId = setInterval(() => {
+        if (AppState.paused) return;
+        AppState.timeLeft--;
+        txt.textContent = `${Math.max(0, AppState.timeLeft)}s`;
+        if (AppState.timeLeft <= 10) {
+          pill.classList.add('border-rose-500', 'text-rose-300', 'animate-pulse');
+        } else {
+          pill.classList.remove('border-rose-500', 'text-rose-300', 'animate-pulse');
+        }
+        if (AppState.timeLeft <= 0) {
+          stopTimer();
+          if (typeof onExpire === 'function') onExpire();
+        }
+      }, 1000);
+    }
+
+    /* ============================================================================
+       7. WELCOME & HUB RENDERERS
+       ============================================================================ */
+    function renderWelcomeIntelligences() {
+      const grid = document.getElementById('welcome-intelligences-grid');
+      grid.innerHTML = INTELLIGENCES.map(intel => `
+        <button onclick="startChallenge(${intel.id})" class="group text-right card-surface hover:bg-slate-800/90 rounded-2xl p-4 border border-slate-800 hover:border-slate-600 transition-all hover:-translate-y-1 flex flex-col justify-between shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shadow-md" style="background-color: ${intel.color}33; border: 1px solid ${intel.color}66">
+              ${intel.icon}
+            </div>
+            <span class="font-en text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-slate-400">0${intel.id}</span>
+          </div>
+          <div>
+            <h4 class="font-extrabold text-base text-white group-hover:text-sky-300 transition">${intel.arName}</h4>
+            <p class="font-en text-xs font-bold text-slate-400">${intel.enName}</p>
+            <p class="text-xs text-slate-300/90 mt-2 leading-relaxed">${intel.desc}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderHubCards() {
+      document.getElementById('hub-progress-text').textContent = `${getCompletedChallengesCount()} / 8`;
+      const grid = document.getElementById('hub-cards-grid');
+      grid.innerHTML = INTELLIGENCES.map(intel => {
+        const sc = AppState.scores[intel.key];
+        const done = sc !== null;
+        return `
+          <div class="card-surface rounded-3xl p-5 border ${done ? 'border-emerald-500/40' : 'border-slate-800'} flex flex-col justify-between transition hover:-translate-y-1 shadow-lg">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background-color: ${intel.color}33; border: 1px solid ${intel.color}77">
+                  ${intel.icon}
+                </div>
+                ${done
+                  ? `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-extrabold">مكتمل (${sc}/100)</span>`
+                  : `<span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-bold">جاهز</span>`
+                }
+              </div>
+              <span class="font-en text-[11px] font-bold uppercase text-slate-400">${intel.enName}</span>
+              <h3 class="text-lg font-black text-white mt-0.5">${intel.arName}</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${intel.activityTitle}</p>
+            </div>
+            <button onclick="startChallenge(${intel.id})" class="mt-5 w-full py-2.5 rounded-xl font-extrabold text-sm text-white shadow transition" style="background-color: ${intel.color}">
+              ${done ? 'إعادة التحدي 🔄' : 'ابدأ التحدي ←'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================================
+       8. INTERACTIVE LESSON EXPLANATION & VISUAL LAB (View 2)
+       ============================================================================ */
+    let labNum = 3;
+    let labDen = 4;
+    let eqSplitFactor = 1;
+
+    function switchLessonTab(tabIdx) {
+      AudioFX.click();
+      document.querySelectorAll('.lesson-tab').forEach((btn, i) => {
+        if (i === tabIdx) {
+          btn.className = 'lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-sky-600 text-white border-sky-400 shadow';
+        } else {
+          btn.className = 'lesson-tab p-3 rounded-2xl font-extrabold text-xs sm:text-sm border transition bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800';
+        }
+      });
+
+      const body = document.getElementById('lesson-tab-content');
+      if (tabIdx === 0) {
+        renderFractionLab(body);
+      } else if (tabIdx === 1) {
+        eqSplitFactor = 1;
+        renderEquivalenceLesson(body);
+      } else if (tabIdx === 2) {
+        renderComparisonLesson(body);
+      } else {
+        renderOperationsLesson(body);
+      }
+    }
+
+    function renderFractionLab(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold">المفهوم الأساسي • Concept</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">ما هو الكسر (Fraction)؟</h3>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <strong class="text-white">الكسر</strong> هو عدد يعبّر عن <strong class="text-sky-300">جزء أو أكثر من واحد صحيح مقسّم إلى أجزاء متساوية تماماً</strong>.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-slate-950/80 border border-sky-500/30 rounded-2xl p-4">
+                <div class="font-extrabold text-sky-400 text-sm">البسط (Numerator)</div>
+                <p class="text-xs text-slate-300 mt-1">العدد العلوي؛ يحدد عدد الأجزاء المتساوية المظللة أو المختارة.</p>
+              </div>
+              <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4">
+                <div class="font-extrabold text-emerald-400 text-sm">المقام (Denominator)</div>
+                <p class="text-xs text-slate-300 mt-1">العدد السفلي؛ يحدد العدد الكلي للأجزاء المتساوية في الواحد الصحيح.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="text-xs font-extrabold text-amber-300">🧪 جرّب تغيير البسط والمقام وشاهد التمثيل البصري:</div>
+              <div class="flex items-center justify-between gap-4">
+                <span class="text-xs font-bold text-sky-300">البسط (Numerator): <strong id="lab-num-val" class="font-en text-base">${labNum}</strong></span>
+                <div class="flex gap-2">
+                  <button onclick="adjustLab(-1, 0)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-white">-</button>
+                  <button onclick="adjustLab(1, 0)" class="w-9 h-9 rounded-xl bg-sky-600 hover:bg-sky-500 font-black text-white">+</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <span class="text-xs font-bold text-emerald-300">المقام (Denominator): <strong id="lab-den-val" class="font-en text-base">${labDen}</strong></span>
+                <div class="flex gap-2">
+                  <button onclick="adjustLab(0, -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-white">-</button>
+                  <button onclick="adjustLab(0, 1)" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-white">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Visual Models -->
+          <div class="lg:col-span-6 bg-slate-950/90 border border-slate-800 rounded-3xl p-6 text-center space-y-5">
+            <div class="flex items-center justify-center gap-6">
+              <div id="lab-circle-svg"></div>
+              <div class="text-center">
+                <div class="text-xs text-slate-400 mb-1">الكسر المتكوّن</div>
+                <div class="text-4xl font-black text-white">
+                  <span class="fraction-stack"><span id="lab-frac-n" class="num text-sky-400">${labNum}</span><span id="lab-frac-d" class="den text-emerald-400">${labDen}</span></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400 mb-2">نموذج شريط الكسور (Fraction Bar)</div>
+              <div id="lab-bar-svg" class="max-w-md mx-auto"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      updateLabVisuals();
+    }
+
+    function adjustLab(dNum, dDen) {
+      AudioFX.click();
+      labDen = Math.min(10, Math.max(2, labDen + dDen));
+      labNum = Math.min(labDen, Math.max(1, labNum + dNum));
+      document.getElementById('lab-num-val').textContent = labNum;
+      document.getElementById('lab-den-val').textContent = labDen;
+      document.getElementById('lab-frac-n').textContent = labNum;
+      document.getElementById('lab-frac-d').textContent = labDen;
+      updateLabVisuals();
+    }
+
+    function updateLabVisuals() {
+      const circleWrap = document.getElementById('lab-circle-svg');
+      const barWrap = document.getElementById('lab-bar-svg');
+      if (!circleWrap || !barWrap) return;
+
+      circleWrap.innerHTML = createFractionCircleSVG(labNum, labDen, 140, '#0284C7');
+      barWrap.innerHTML = createFractionBarSVG(labNum, labDen, 340, 44, '#0284C7');
+    }
+
+    function renderEquivalenceLesson(container) {
+      const n = 1 * eqSplitFactor;
+      const d = 2 * eqSplitFactor;
+      container.innerHTML = `
+        <div class="space-y-6 text-center">
+          <div class="max-w-2xl mx-auto space-y-2">
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">Equivalent Fractions</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">الكسور المتكافئة: نفس المقدار بأقسام مختلفة!</h3>
+            <p class="text-sm text-slate-300">
+              عند ضرب البسط والمقام في نفس العدد غير الصفري، نحصل على <strong class="text-amber-300">كسر مكافئ</strong> يمثل المساحة نفسها تماماً:
+              <span dir="ltr" class="font-en font-black text-white mx-2">1/2 = 2/4 = 4/8</span>
+            </p>
+          </div>
+
+          <div class="max-w-lg mx-auto bg-slate-950/90 p-6 rounded-3xl border border-slate-800 space-y-4">
+            <div class="text-lg font-black text-amber-300 font-en">${n} / ${d} = 1 / 2</div>
+            ${createFractionBarSVG(n, d, 380, 52, '#F59E0B')}
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="setEqFactor(1)" class="px-4 py-2 rounded-xl text-xs font-extrabold ${eqSplitFactor === 1 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">نصف (1/2)</button>
+              <button onclick="setEqFactor(2)" class="px-4 py-2 rounded-xl text-xs font-extrabold ${eqSplitFactor === 2 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">تقسيم ×2 (2/4)</button>
+              <button onclick="setEqFactor(4)" class="px-4 py-2 rounded-xl text-xs font-extrabold ${eqSplitFactor === 4 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}">تقسيم ×4 (4/8)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setEqFactor(f) {
+      AudioFX.click();
+      eqSplitFactor = f;
+      renderEquivalenceLesson(document.getElementById('lesson-tab-content'));
+    }
+
+    function renderComparisonLesson(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="text-center max-w-2xl mx-auto">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">Comparing Fractions</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white mt-1">قواعد مقارنة الكسور البسيطة</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-950/90 p-5 rounded-2xl border border-slate-800 space-y-3">
+              <div class="font-extrabold text-emerald-300 text-base">القاعدة 1: تساوي المقامين (Same Denominator)</div>
+              <p class="text-xs sm:text-sm text-slate-300">الكسر ذو البسط الأكبر هو الأكبر؛ لأن عدد الأجزاء المأخوذة أكثر:</p>
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between text-xs font-en font-bold"><span>3 / 5</span><span>(أكبر)</span></div>
+                ${createFractionBarSVG(3, 5, 300, 32, '#10B981')}
+                <div class="flex items-center justify-between text-xs font-en font-bold"><span>2 / 5</span><span>(أصغر)</span></div>
+                ${createFractionBarSVG(2, 5, 300, 32, '#3B82F6')}
+              </div>
+            </div>
+            <div class="bg-slate-950/90 p-5 rounded-2xl border border-slate-800 space-y-3">
+              <div class="font-extrabold text-purple-300 text-base">القاعدة 2: تساوي البسطين (Same Numerator)</div>
+              <p class="text-xs sm:text-sm text-slate-300">الكسر ذو المقام الأصغر هو الأكبر؛ لأن القطعة الواحدة أكبر حجماً (<span dir="ltr" class="font-en">1/2 &gt; 1/4</span>):</p>
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center justify-between text-xs font-en font-bold"><span>1 / 2</span><span>(نصف كامل)</span></div>
+                ${createFractionBarSVG(1, 2, 300, 32, '#8B5CF6')}
+                <div class="flex items-center justify-between text-xs font-en font-bold"><span>1 / 4</span><span>(ربع فقط)</span></div>
+                ${createFractionBarSVG(1, 4, 300, 32, '#EC4899')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOperationsLesson(container) {
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="text-center max-w-2xl mx-auto">
+            <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-extrabold">Adding & Subtracting Like Fractions</span>
+            <h3 class="text-xl sm:text-2xl font-black text-white mt-1">جمع وطرح الكسور ذات المقام الموحد</h3>
+            <p class="text-sm text-slate-300 mt-1">نجمع أو نطرح <strong class="text-sky-300">البسطين فقط</strong>، ويبقى <strong class="text-emerald-300">المقام ثابتاً</strong> لأن حجم الجزء الواحد لم يتغير.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-950/90 p-5 rounded-2xl border border-slate-800 space-y-3 text-center">
+              <div class="font-extrabold text-sky-300">مثال الجمع (Addition)</div>
+              <div dir="ltr" class="font-en text-2xl font-black text-white">2/6 + 3/6 = <span class="text-emerald-400">5/6</span></div>
+              ${createFractionBarSVG(5, 6, 300, 36, '#0EA5E9')}
+              <p class="text-xs text-slate-400">جمعنا البسطين (2 + 3 = 5) وبقي المقام (6) كما هو.</p>
+            </div>
+            <div class="bg-slate-950/90 p-5 rounded-2xl border border-slate-800 space-y-3 text-center">
+              <div class="font-extrabold text-rose-300">مثال الطرح (Subtraction)</div>
+              <div dir="ltr" class="font-en text-2xl font-black text-white">5/8 - 2/8 = <span class="text-amber-400">3/8</span></div>
+              ${createFractionBarSVG(3, 8, 300, 36, '#F43F5E')}
+              <p class="text-xs text-slate-400">طرحنا البسطين (5 - 2 = 3) وبقي المقام (8) كما هو.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       9. MATHEMATICAL SVG ILLUSTRATION HELPERS
+       ============================================================================ */
+    function createFractionCircleSVG(num, den, size = 140, fillColor = '#8B5CF6') {
+      const r = 52;
+      const cx = 65;
+      const cy = 65;
+      let slices = '';
+      for (let i = 0; i < den; i++) {
+        const startAngle = (i * 2 * Math.PI) / den - Math.PI / 2;
+        const endAngle = ((i + 1) * 2 * Math.PI) / den - Math.PI / 2;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+        const isShaded = i < num;
+        slices += `<path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${largeArc},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${isShaded ? fillColor : '#1E293B'}" stroke="#CBD5E1" stroke-width="1.8"/>`;
+      }
+      return `<svg viewBox="0 0 130 130" style="width:${size}px;height:${size}px" class="mx-auto">${slices}</svg>`;
+    }
+
+    function createFractionBarSVG(num, den, width = 320, height = 44, fillColor = '#8B5CF6') {
+      const segW = width / den;
+      let rects = '';
+      for (let i = 0; i < den; i++) {
+        const isShaded = i < num;
+        rects += `<rect x="${(i * segW).toFixed(2)}" y="2" width="${segW.toFixed(2)}" height="${height - 4}" fill="${isShaded ? fillColor : '#1E293B'}" stroke="#CBD5E1" stroke-width="1.8"/>`;
+      }
+      return `<svg viewBox="0 0 ${width} ${height}" class="w-full max-w-md mx-auto rounded-xl overflow-hidden">${rects}</svg>`;
+    }
+
+    /* ============================================================================
+       10. CHALLENGE STAGE CONTROLLER (8 Intelligences × 3 Tasks Each)
+       ============================================================================ */
+    function startChallenge(challengeId) {
+      AudioFX.click();
+      stopTimer();
+      AppState.currentChallengeId = challengeId;
+      AppState.currentStepIdx = 0;
+      AppState.tempChallengeScore = 0;
+
+      const intel = INTELLIGENCES.find(i => i.id === challengeId);
+      const banner = document.getElementById('stage-banner');
+      banner.style.borderColor = `${intel.color}66`;
+
+      const iconBox = document.getElementById('stage-icon');
+      iconBox.style.backgroundColor = `${intel.color}33`;
+      iconBox.style.border = `2px solid ${intel.color}`;
+      iconBox.textContent = intel.icon;
+
+      document.getElementById('stage-badge').textContent = `CHALLENGE ${intel.id} OF 8`;
+      document.getElementById('stage-en-title').textContent = intel.enName;
+      document.getElementById('stage-ar-title').textContent = intel.arName;
+      document.getElementById('stage-subtitle').textContent = intel.activityTitle;
+      document.getElementById('stage-progress-bar').style.backgroundColor = intel.color;
+      document.getElementById('teacher-guide-content').textContent = intel.teacherGuide;
+
+      navigateTo('stage');
+      renderActiveStep();
+    }
+
+    function renderActiveStep() {
+      stopTimer();
+      AppState.currentTaskRevealFn = null;
+      AppState.currentTaskExplainFn = null;
+
+      const id = AppState.currentChallengeId;
+      const step = AppState.currentStepIdx;
+      const totalSteps = 3;
+
+      document.getElementById('stage-step-text').textContent = `${step + 1} / ${totalSteps}`;
+      document.getElementById('stage-progress-bar').style.width = `${((step + 1) / totalSteps) * 100}%`;
+
+      const box = document.getElementById('stage-task-box');
+      box.innerHTML = '';
+
+      switch (id) {
+        case 1: renderChallenge1Linguistic(box, step); break;
+        case 2: renderChallenge2Logical(box, step); break;
+        case 3: renderChallenge3Spatial(box, step); break;
+        case 4: renderChallenge4Kinesthetic(box, step); break;
+        case 5: renderChallenge5Musical(box, step); break;
+        case 6: renderChallenge6Interpersonal(box, step); break;
+        case 7: renderChallenge7Intrapersonal(box, step); break;
+        case 8: renderChallenge8Naturalistic(box, step); break;
+      }
+    }
+
+    function submitStepResult({ isCorrect, isReflective = false, points = 0, explanation }) {
+      stopTimer();
+      AppState.tempChallengeScore += points;
+
+      if (isReflective) {
+        AudioFX.tone(587.33, 0.25, 'sine', 0.14);
+      } else if (isCorrect) {
+        AudioFX.correct();
+      } else {
+        AudioFX.wrong();
+      }
+
+      const box = document.getElementById('stage-task-box');
+      box.querySelectorAll('button.opt-btn, input, textarea').forEach(el => {
+        el.disabled = true;
+        el.classList.add('opacity-75', 'cursor-not-allowed');
+      });
+
+      const oldFb = document.getElementById('step-feedback-banner');
+      if (oldFb) oldFb.remove();
+
+      const fb = document.createElement('div');
+      fb.id = 'step-feedback-banner';
+
+      let style = '';
+      let title = '';
+      let emoji = '';
+
+      if (isReflective) {
+        style = 'bg-indigo-950/90 border-indigo-400/50 text-indigo-100 animate-pop';
+        title = `تأمل شخصي رائع (+${points} نقطة)`;
+        emoji = '🪞';
+      } else if (isCorrect) {
+        style = 'bg-emerald-950/90 border-emerald-400/50 text-emerald-100 animate-pop';
+        title = `إجابة صحيحة وممتازة! (+${points} نقطة)`;
+        emoji = '✅';
+      } else {
+        style = 'bg-rose-950/90 border-rose-400/50 text-rose-100 animate-shake';
+        title = 'إجابة غير دقيقة — تعرّف على التفسير الرياضي:';
+        emoji = '💡';
+      }
+
+      const isLast = AppState.currentStepIdx >= 2;
+      fb.className = `mt-6 p-5 rounded-2xl border ${style} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`;
+      fb.innerHTML = `
+        <div class="space-y-1">
+          <div class="font-black text-base flex items-center gap-2"><span>${emoji}</span><span>${title}</span></div>
+          <p class="text-sm leading-relaxed">${explanation}</p>
+        </div>
+        <button onclick="goNextStep()" class="shrink-0 px-6 py-3 rounded-xl bg-white text-slate-950 hover:bg-slate-200 font-black text-sm shadow-lg transition">
+          ${isLast ? 'إنهاء التحدي ←' : 'السؤال التالي ←'}
+        </button>
+      `;
+      box.appendChild(fb);
+    }
+
+    function goNextStep() {
+      if (AppState.paused) {
+        showToast('النشاط متوقف مؤقتاً من قِبل المعلم');
+        return;
+      }
+      AudioFX.click();
+      if (AppState.currentStepIdx < 2) {
+        AppState.currentStepIdx++;
+        renderActiveStep();
+      } else {
+        finishCurrentChallenge();
+      }
+    }
+
+    function finishCurrentChallenge() {
+      stopTimer();
+      const intel = INTELLIGENCES.find(i => i.id === AppState.currentChallengeId);
+      const earned = Math.min(100, AppState.tempChallengeScore);
+      AppState.scores[intel.key] = earned;
+      updateGlobalScoreUI();
+
+      const nextId = intel.id < 8 ? intel.id + 1 : null;
+      const box = document.getElementById('stage-task-box');
+      box.innerHTML = `
+        <div class="text-center py-6 space-y-5 animate-pop">
+          <div class="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center text-4xl shadow-xl" style="background-color: ${intel.color}33; border: 2px solid ${intel.color}">
+            ${intel.icon}
+          </div>
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-extrabold">
+              اكتمل التحدي بنجاح!
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-black text-white mt-2">${intel.arName}</h3>
+            <p class="font-en text-sm font-bold text-slate-400">${intel.enName}</p>
+          </div>
+          <div class="max-w-xs mx-auto bg-slate-900 border border-slate-700 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">نقاطك في هذا التحدي</div>
+            <div class="font-en text-4xl font-black mt-1" style="color: ${intel.color}">${earned} <span class="text-lg text-slate-500">/ 100</span></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="startChallenge(${intel.id})" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600">
+              إعادة التحدي 🔄
+            </button>
+            ${nextId
+              ? `<button onclick="startChallenge(${nextId})" class="px-7 py-3 rounded-xl text-white font-extrabold text-sm shadow-lg" style="background-color: ${intel.color}">
+                  التحدي التالي (${nextId}/8) ←
+                </button>`
+              : `<button onclick="navigateTo('results')" class="px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-sm shadow-lg">
+                  عرض النتائج النهائية والشهادة 🏆
+                </button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       CHALLENGE 1: LINGUISTIC INTELLIGENCE (الذكاء اللغوي)
+       ============================================================================ */
+    function renderChallenge1Linguistic(box, step) {
+      if (step === 0) {
+        // Task 1: Drag-and-Drop / Click-to-Arrange Words to form exact mathematical definition
+        const correctSentence = ['الكسر', 'يمثل', 'جزءاً', 'من', 'واحد', 'صحيح', 'مقسّم', 'لأجزاء', 'متساوية'];
+        const shuffled = ['متساوية', 'يمثل', 'واحد', 'الكسر', 'لأجزاء', 'جزءاً', 'صحيح', 'من', 'مقسّم'];
+        let chosen = [];
+
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-extrabold text-blue-400">النشاط 1: ترتيب المصطلحات لتكوين التعريف الرياضي</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                اسحب الكلمات أو انقر عليها بالترتيب لتكوين التعريف الصحيح لمفهوم <span class="text-blue-300">الكسر (Fraction)</span>:
+              </h3>
+            </div>
+
+            <!-- Drop / Answer Zone -->
+            <div id="ling-drop-zone" ondragover="event.preventDefault()" ondrop="window._dropLingWord(event)" class="min-h-[82px] bg-slate-900/90 border-2 border-dashed border-blue-400/50 rounded-2xl p-4 flex flex-wrap items-center gap-2">
+              <span class="text-xs text-slate-500">اسحب الكلمات إلى هنا أو انقر عليها...</span>
+            </div>
+
+            <!-- Word Bank -->
+            <div id="ling-word-bank" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+
+            <div class="flex items-center justify-center gap-3 pt-2">
+              <button onclick="window._resetLingWords()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">إعادة الترتيب ⌫</button>
+              <button onclick="window._checkLingWords()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-extrabold shadow">تحقق من التعريف ✓</button>
+            </div>
+          </div>
+        `;
+
+        const renderUI = () => {
+          const dz = document.getElementById('ling-drop-zone');
+          const wb = document.getElementById('ling-word-bank');
+          dz.innerHTML = chosen.length === 0
+            ? '<span class="text-xs text-slate-500">اسحب الكلمات إلى هنا أو انقر عليها بالترتيب الصحيح...</span>'
+            : chosen.map((idx, pos) => `<button onclick="window._removeLingWord(${pos})" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm shadow hover:bg-rose-600 transition">${shuffled[idx]}</button>`).join('');
+
+          wb.innerHTML = shuffled.map((word, idx) => {
+            const used = chosen.includes(idx);
+            return `<button draggable="${!used}" ondragstart="event.dataTransfer.setData('text/plain', '${idx}')" onclick="window._addLingWord(${idx})" ${used ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl font-bold text-sm border transition ${used ? 'bg-slate-900/40 text-slate-600 border-slate-800' : 'bg-slate-800 hover:bg-blue-600/30 text-white border-slate-600 cursor-grab'}">${word}</button>`;
+          }).join('');
+        };
+
+        window._addLingWord = (idx) => {
+          if (!chosen.includes(idx)) {
+            AudioFX.click();
+            chosen.push(idx);
+            renderUI();
+          }
+        };
+        window._removeLingWord = (pos) => {
+          AudioFX.click();
+          chosen.splice(pos, 1);
+          renderUI();
+        };
+        window._dropLingWord = (ev) => {
+          ev.preventDefault();
+          const idx = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+          if (!isNaN(idx)) window._addLingWord(idx);
+        };
+        window._resetLingWords = () => {
+          chosen = [];
+          renderUI();
+        };
+        window._checkLingWords = () => {
+          if (chosen.length < correctSentence.length) {
+            showToast('يرجى استخدام جميع الكلمات لتكوين التعريف الكامل');
+            return;
+          }
+          const userStr = chosen.map(i => shuffled[i]).join(' ');
+          const targetStr = correctSentence.join(' ');
+          const ok = userStr === targetStr;
+          submitStepResult({
+            isCorrect: ok,
+            points: ok ? 34 : 0,
+            explanation: ok
+              ? 'صياغة لغوية ورياضية دقيقة! "الكسر يمثل جزءاً من واحد صحيح مقسّم لأجزاء متساوية".'
+              : `الترتيب الصحيح للتعريف هو: "${targetStr}".`
+          });
+        };
+
+        AppState.currentTaskRevealFn = () => {
+          chosen = correctSentence.map(w => shuffled.indexOf(w));
+          renderUI();
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: `التعريف الرياضي الكامل: "${correctSentence.join(' ')}".`
+          });
+        };
+
+        renderUI();
+      } else if (step === 1) {
+        // Task 2: Complete Sentence about Numerator and Denominator
+        renderStandardMCQ(box, {
+          tag: 'النشاط 2: إكمال الجملة الرياضية (Numerator & Denominator)',
+          question: 'أكمل العبارة التالية بالمصطلحين الصحيحين: "في الكسر 3/5، يُسمّى العدد 3 ......... ويدل على عدد الأجزاء المأخوذة، بينما يُسمّى العدد 5 ......... ويدل على إجمالي الأجزاء المتساوية."',
+          options: [
+            { text: 'البسط (Numerator) — المقام (Denominator)', correct: true },
+            { text: 'المقام (Denominator) — البسط (Numerator)', correct: false },
+            { text: 'الكل (Whole) — الناتج (Product)', correct: false },
+            { text: 'القاسم (Divisor) — المضاعف (Multiple)', correct: false }
+          ],
+          explanation: 'أحسنت! العدد العلوي (3) هو البسط (Numerator)، والعدد السفلي (5) هو المقام (Denominator).'
+        });
+      } else {
+        // Task 3: Explain What a Fraction Means in Your Own Words
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-extrabold text-blue-400">النشاط 3: التعبير اللغوي الذاتي</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                اشرح بأسلوبك الخاص: ماذا يعني الكسر <span dir="ltr" class="font-en text-blue-300">3/4</span> في حياتنا اليومية؟
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">اكتب جملة واضحة تتضمن فكرة تقسيم شيء كامل إلى 4 أجزاء متساوية وأخذ 3 منها.</p>
+            </div>
+            <textarea id="ling-own-words" rows="3" placeholder="مثال: يعني أن لدينا فطيرة مقسمة إلى 4 قطع متساوية وأكلنا منها 3 قطع..." class="w-full rounded-2xl bg-slate-900 border border-slate-700 p-4 text-white text-sm sm:text-base focus:outline-none focus:border-blue-400"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <button onclick="window._fillSampleLing()" class="text-xs text-blue-300 hover:underline font-bold">عرض نموذج إجابة مقترح 💡</button>
+              <button onclick="window._submitOwnWords()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow">اعتماد الشرح اللغوي ✓</button>
+            </div>
+          </div>
+        `;
+        window._fillSampleLing = () => {
+          document.getElementById('ling-own-words').value = 'الكسر 3/4 يعني تقسيم الواحد الصحيح إلى 4 أجزاء متساوية تماماً وأخذ 3 أجزاء منها.';
+        };
+        window._submitOwnWords = () => {
+          const val = document.getElementById('ling-own-words').value.trim();
+          if (val.length < 10) {
+            showToast('يرجى كتابة جملة كاملة توضح معنى الكسر 3/4');
+            return;
+          }
+          submitStepResult({
+            isCorrect: true,
+            points: 33,
+            explanation: `تعبير رائع! شرحك: "${val}" يوضّح بذكاء لغوي العلاقة بين الجزء (3) والكل المقسّم بالتساوي (4).`
+          });
+        };
+        AppState.currentTaskRevealFn = window._fillSampleLing;
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: 'النموذج المثالي: الكسر 3/4 يعبّر عن 3 أجزاء مأخوذة من أصل 4 أجزاء متساوية تشكل الواحد الصحيح.'
+          });
+        };
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 2: LOGICAL-MATHEMATICAL INTELLIGENCE (الذكاء المنطقي الرياضي)
+       ============================================================================ */
+    function renderChallenge2Logical(box, step) {
+      const expireFn = () => submitStepResult({
+        isCorrect: false,
+        points: 0,
+        explanation: 'انتهى الوقت المخصص! تذكّر تحليل البسط والمقام بهدوء للوصول للحل الدقيق.'
+      });
+
+      if (step === 0) {
+        startTimer(60, expireFn);
+        renderStandardMCQ(box, {
+          tag: 'النشاط 1: مقارنة الكسور بالاستدلال المنطقي (Comparing Fractions)',
+          question: 'أيّ الكسرين أكبر قيمة: 1/2 أم 1/4 ؟ ولماذا؟',
+          options: [
+            { text: '1/2 أكبر من 1/4؛ لأن تقسيم الواحد الصحيح إلى جزأين يعطي قطعة أكبر من تقسيمه إلى 4 أجزاء', correct: true },
+            { text: '1/4 أكبر من 1/2؛ لأن العدد 4 أكبر من العدد 2', correct: false },
+            { text: 'الكسران متساويان تماماً في القيمة', correct: false },
+            { text: 'لا يمكن مقارنة كسرين مختلفي المقام', correct: false }
+          ],
+          explanation: 'استنتاج منطقي سليم 100%! عندما يتساوى البسط (1)، فإن الكسر ذا المقام الأصغر (2) يكون هو الأكبر قيمة (1/2 > 1/4).'
+        });
+      } else if (step === 1) {
+        startTimer(60, expireFn);
+        renderStandardMCQ(box, {
+          tag: 'النشاط 2: الكسور المتكافئة (Equivalent Fractions)',
+          question: 'ما العدد المجهول (؟) الذي يجعل الكسرين متكافئين: 2/3 = ؟/9',
+          options: [
+            { text: '6 (لأننا ضربنا البسط والمقام في 3)', correct: true },
+            { text: '5 (لأننا أضفنا 3 إلى البسط)', correct: false },
+            { text: '3 (لأن 9 ÷ 3 = 3)', correct: false },
+            { text: '8 (لأن 2 + 6 = 8)', correct: false }
+          ],
+          explanation: 'رائع! لكي يصبح المقام 3 مساوياً لـ 9 ضربناه في 3، لذا نضرب البسط 2 × 3 = 6، فيكون 2/3 = 6/9.'
+        });
+      } else {
+        startTimer(60, expireFn);
+        renderStandardMCQ(box, {
+          tag: 'النشاط 3: العمليات الحسابية والأنماط الكسرية',
+          question: 'احسب ناتج العملية التالية في أبسط صورة: (2/8 + 4/8) ثم حدّد الكسر المكافئ للناتج:',
+          options: [
+            { text: '6/8 ويكافئ 3/4', correct: true },
+            { text: '6/16 ويكافئ 3/8', correct: false },
+            { text: '2/8 ويكافئ 1/4', correct: false },
+            { text: '8/8 ويكافئ 1 صحيح', correct: false }
+          ],
+          explanation: 'ممتاز! عند جمع كسرين لهما نفس المقام نجمع البسطين: 2/8 + 4/8 = 6/8، وبقسمة البسط والمقام على 2 ينتج الكسر المكافئ 3/4.'
+        });
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 3: VISUAL-SPATIAL INTELLIGENCE (الذكاء البصري المكاني)
+       ============================================================================ */
+    function renderChallenge3Spatial(box, step) {
+      if (step === 0) {
+        renderStandardMCQ(box, {
+          tag: 'النشاط 1: قراءة النماذج الدائرية الملونة',
+          question: 'تأمّل الدائرة المقسمة إلى أجزاء متساوية؛ ما الكسر الذي يمثله الجزء المظلل باللون البنفسجي؟',
+          visualHTML: createFractionCircleSVG(5, 8, 160, '#8B5CF6'),
+          options: [
+            { text: '5/8 (خمسة أثمان)', correct: true },
+            { text: '3/8 (ثلاثة أثمان)', correct: false },
+            { text: '5/3 (خمسة أثلاث)', correct: false },
+            { text: '4/8 (نصف الدائرة)', correct: false }
+          ],
+          explanation: 'ملاحظة بصرية دقيقة! الدائرة مقسمة إلى 8 أجزاء متساوية (المقام = 8)، وعدد الأجزاء المظللة 5 (البسط = 5)، إذن الكسر هو 5/8.'
+        });
+      } else if (step === 1) {
+        // Task 2: Match 3 Visual Models with Correct Fractions
+        const models = [
+          { id: 'm1', svg: createFractionCircleSVG(3, 4, 90, '#38BDF8'), correctFrac: '3/4' },
+          { id: 'm2', svg: createFractionBarSVG(2, 5, 160, 32, '#10B981'), correctFrac: '2/5' },
+          { id: 'm3', svg: createFractionCircleSVG(1, 3, 90, '#F59E0B'), correctFrac: '1/3' }
+        ];
+        const choices = ['1/3', '3/4', '2/5'];
+        const userMap = {};
+
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-extrabold text-purple-400">النشاط 2: مطابقة النماذج البصرية مع الكسور</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">اختر الكسر الصحيح الذي يطابق كل نموذج بصري من النماذج الثلاثة:</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${models.map((m, idx) => `
+                <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col items-center justify-between gap-3">
+                  <div class="h-24 flex items-center justify-center w-full">${m.svg}</div>
+                  <div class="flex gap-2" id="match-btns-${idx}">
+                    ${choices.map(ch => `
+                      <button onclick="window._pickVisualMatch(${idx}, '${ch}', this)" dir="ltr" class="px-3.5 py-2 rounded-xl font-en font-black text-sm bg-slate-800 hover:bg-purple-600/30 border border-slate-600 text-white transition">
+                        ${ch}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-center pt-2">
+              <button onclick="window._verifyVisualMatches()" class="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm shadow-lg">تحقق من المطابقة البصرية ✓</button>
+            </div>
+          </div>
+        `;
+
+        window._pickVisualMatch = (modelIdx, frac, btnEl) => {
+          AudioFX.click();
+          userMap[modelIdx] = frac;
+          const parent = document.getElementById(`match-btns-${modelIdx}`);
+          parent.querySelectorAll('button').forEach(b => b.classList.remove('bg-purple-600', 'border-white'));
+          btnEl.classList.add('bg-purple-600', 'border-white');
+        };
+
+        window._verifyVisualMatches = () => {
+          if (Object.keys(userMap).length < 3) {
+            showToast('يرجى اختيار الكسر المطابق لجميع النماذج الثلاثة');
+            return;
+          }
+          const ok = models.every((m, idx) => userMap[idx] === m.correctFrac);
+          submitStepResult({
+            isCorrect: ok,
+            points: ok ? 33 : 0,
+            explanation: ok
+              ? 'مطابقة بصرية مثالية! الدائرة الأولى 3/4، الشريط 2/5، والدائرة الثالثة 1/3.'
+              : 'الإجابات الصحيحة هي: النموذج الأول = 3/4، الثاني = 2/5، الثالث = 1/3.'
+          });
+        };
+
+        AppState.currentTaskRevealFn = () => {
+          models.forEach((m, idx) => {
+            userMap[idx] = m.correctFrac;
+            const parent = document.getElementById(`match-btns-${idx}`);
+            parent.querySelectorAll('button').forEach(b => {
+              if (b.textContent.trim() === m.correctFrac) b.classList.add('bg-emerald-600', 'border-white');
+            });
+          });
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: 'نعدّ الأجزاء المظللة (البسط) ونقسمها على إجمالي الأجزاء المتساوية (المقام): 3/4، 2/5، و 1/3.'
+          });
+        };
+      } else {
+        // Task 3: Interactive Fraction Painter (Shade 3/5 using a 10-segment bar)
+        const totalSegs = 10;
+        const targetShaded = 6; // 6/10 = 3/5
+        let shadedSet = new Set();
+
+        box.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div>
+              <span class="text-xs font-extrabold text-purple-400">النشاط 3: التلوين البصري للكسور المتكافئة</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                الشريط التالي مقسم إلى <span class="text-purple-300">10 أجزاء متساوية</span>؛ انقر لتظليل ما يمثل الكسر <span dir="ltr" class="font-en text-amber-300">3/5</span>!
+              </h3>
+            </div>
+            <div id="painter-bar" class="grid grid-cols-5 sm:grid-cols-10 gap-2 max-w-2xl mx-auto bg-slate-900 p-4 rounded-2xl border border-slate-700"></div>
+            <div id="painter-status" class="font-bold text-sm text-slate-300">الأجزاء المظللة حالياً: 0 من 10</div>
+            <button onclick="window._verifyPainter()" class="px-7 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm shadow-lg">تأكيد التظليل البصري ✓</button>
+          </div>
+        `;
+
+        const renderPainter = () => {
+          const bar = document.getElementById('painter-bar');
+          bar.innerHTML = Array.from({ length: totalSegs }).map((_, i) => {
+            const active = shadedSet.has(i);
+            return `<button onclick="window._togglePaintSeg(${i})" class="h-14 rounded-xl border-2 transition ${active ? 'bg-purple-500 border-white shadow-md' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}"></button>`;
+          }).join('');
+          document.getElementById('painter-status').textContent = `الأجزاء المظللة حالياً: ${shadedSet.size} من 10`;
+        };
+
+        window._togglePaintSeg = (i) => {
+          AudioFX.click();
+          if (shadedSet.has(i)) shadedSet.delete(i);
+          else shadedSet.add(i);
+          renderPainter();
+        };
+
+        window._verifyPainter = () => {
+          const ok = shadedSet.size === targetShaded;
+          submitStepResult({
+            isCorrect: ok,
+            points: ok ? 33 : 0,
+            explanation: ok
+              ? 'إبداع بصري ورياضي! لأن 3/5 = 6/10، فإن تظليل 6 أجزاء من 10 يمثل ثلاثة أخماس الشريط تماماً.'
+              : `لتمثيل الكسر 3/5 على شريط من 10 أجزاء نحتاج تظليل 6 أجزاء (لأن 3/5 = 6/10)، بينما ظلّلت ${shadedSet.size} أجزاء.`
+          });
+        };
+
+        AppState.currentTaskRevealFn = () => {
+          shadedSet = new Set([0, 1, 2, 3, 4, 5]);
+          renderPainter();
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: 'نحوّل 3/5 إلى مقام 10 بضرب البسط والمقام في 2 فنحصل على 6/10 (6 مربعات مظللة).'
+          });
+        };
+
+        renderPainter();
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 4: BODILY-KINESTHETIC INTELLIGENCE (الذكاء الجسدي الحركي)
+       ============================================================================ */
+    function renderChallenge4Kinesthetic(box, step) {
+      if (step === 0 || step === 1) {
+        const isFirst = step === 0;
+        const totalStudents = isFirst ? 6 : 8;
+        const targetCount = isFirst ? 2 : 6; // 2/6 = 1/3 and 6/8 = 3/4
+        const targetFracLabel = isFirst ? '1/3' : '3/4';
+        const actionDesc = isFirst
+          ? 'يخطو للأمام لتمثيل الكسر'
+          : 'يرفع يده عالياً لتمثيل الكسر';
+        let selectedStudents = new Set();
+
+        box.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div class="bg-orange-500/15 border border-orange-400/30 rounded-2xl p-3 text-xs text-orange-200 font-bold">
+              🏃‍♂️ نشاط صفي حركي: يقف ${totalStudents} طلاب أمام السبورة — يُنفّذ التمرين حركياً في الصف ثم يُطبّق على الشاشة!
+            </div>
+            <div>
+              <span class="text-xs font-extrabold text-orange-400">النشاط ${step + 1}: التشكيل الحركي للمجموعات</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                لدينا <span class="text-orange-300">${totalStudents} طلاب</span> في المجموعة؛ انقر على عدد الطلاب الذين يجب أن ${actionDesc} <span dir="ltr" class="font-en text-amber-300">${targetFracLabel}</span>:
+              </h3>
+            </div>
+
+            <div id="kin-students-row" class="flex flex-wrap items-center justify-center gap-3 py-3"></div>
+            <div id="kin-selected-readout" class="font-bold text-sm text-slate-300">الطلاب المشاركون في الحركة: 0 من ${totalStudents}</div>
+
+            <button onclick="window._verifyKinGroup()" class="px-7 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-sm shadow-lg">تأكيد التمثيل الحركي ✓</button>
+          </div>
+        `;
+
+        const renderStudents = () => {
+          const row = document.getElementById('kin-students-row');
+          row.innerHTML = Array.from({ length: totalStudents }).map((_, i) => {
+            const active = selectedStudents.has(i);
+            return `
+              <button onclick="window._toggleStudentAvatar(${i})" class="w-20 h-24 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 transition-all ${active ? 'bg-orange-500 border-white text-white -translate-y-2 shadow-xl' : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-orange-400'}">
+                <span class="text-3xl">${active ? '🙋‍♂️' : '🧍'}</span>
+                <span class="text-[11px] font-bold">طالب ${i + 1}</span>
+              </button>
+            `;
+          }).join('');
+          document.getElementById('kin-selected-readout').textContent = `الطلاب المشاركون في الحركة: ${selectedStudents.size} من ${totalStudents}`;
+        };
+
+        window._toggleStudentAvatar = (i) => {
+          AudioFX.click();
+          if (selectedStudents.has(i)) selectedStudents.delete(i);
+          else selectedStudents.add(i);
+          renderStudents();
+        };
+
+        window._verifyKinGroup = () => {
+          const ok = selectedStudents.size === targetCount;
+          submitStepResult({
+            isCorrect: ok,
+            points: ok ? 34 : 0,
+            explanation: ok
+              ? `تمثيل حركي رائع! ${targetCount} من أصل ${totalStudents} طلاب يمثلون الكسر ${targetFracLabel} بدقة.`
+              : `لتمثيل ${targetFracLabel} من ${totalStudents} طلاب نحتاج إلى ${targetCount} طلاب (لأن ${targetCount}/${totalStudents} = ${targetFracLabel}).`
+          });
+        };
+
+        AppState.currentTaskRevealFn = () => {
+          selectedStudents = new Set(Array.from({ length: targetCount }, (_, i) => i));
+          renderStudents();
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: `نقسم الطلاب الـ ${totalStudents} إلى مجموعات متساوية؛ فيكون ${targetFracLabel} منهم يساوي ${targetCount} طلاب.`
+          });
+        };
+
+        renderStudents();
+      } else {
+        // Task 3: Classroom Kinesthetic Stations Problem
+        renderStandardMCQ(box, {
+          tag: 'النشاط 3: توزيع محطات النشاط الحركي في الصف',
+          question: 'في حصة التربية الرياضية، انقسم 12 طالباً إلى 3 محطات حركية: وقف 1/2 الطلاب (6 طلاب) في محطة الجري، ووقف 1/4 الطلاب (3 طلاب) في محطة القفز. ما الكسر الذي يمثل بقية الطلاب في محطة التوازن؟',
+          options: [
+            { text: '1/4 (3 طلاب من أصل 12)', correct: true },
+            { text: '1/2 (6 طلاب من أصل 12)', correct: false },
+            { text: '1/3 (4 طلاب من أصل 12)', correct: false },
+            { text: '3/4 (9 طلاب من أصل 12)', correct: false }
+          ],
+          explanation: 'أحسنت! مجموع الطلاب في المحطتين الأولى والثانية = 6 + 3 = 9 طلاب (3/4 الصف)، ويتبقى 3 طلاب من 12 أي 3/12 = 1/4.'
+        });
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 5: MUSICAL INTELLIGENCE (الذكاء الموسيقي)
+       ============================================================================ */
+    function renderChallenge5Musical(box, step) {
+      if (step === 0 || step === 1) {
+        const isFirst = step === 0;
+        const beats = isFirst ? [1, 1, 1, 0] : [1, 0, 1, 0, 1, 0, 1, 0];
+        const correctAnswer = isFirst ? '3/4' : '1/2 (وتكافئ 4/8)';
+        const wrongOptions = isFirst
+          ? ['1/4', '2/4', '4/4']
+          : ['1/4 (وتكافئ 2/8)', '3/4 (وتكافئ 6/8)', '1/8'];
+
+        box.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div>
+              <span class="text-xs font-extrabold text-pink-400">النشاط ${step + 1}: قراءة الكسور من الإيقاع والتصفيق</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                تتكوّن الجملة الإيقاعية التالية من <span class="text-pink-300">${beats.length} نبضات متساوية</span> (👏 = صفقة، 🤫 = سكتة)؛ ما الكسر الذي يمثل النبضات المصفّقة؟
+              </h3>
+            </div>
+
+            <div class="bg-slate-900/90 border border-pink-500/30 rounded-2xl p-5 max-w-xl mx-auto space-y-4">
+              <button onclick="window._playBeatDemo()" class="px-5 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-extrabold text-xs shadow">
+                🥁 تشغيل / محاكاة الإيقاع بصرياً وصوتياً
+              </button>
+              <div class="flex flex-wrap items-center justify-center gap-2.5">
+                ${beats.map((b, i) => `
+                  <div id="mus-beat-box-${i}" class="w-12 h-16 sm:w-14 sm:h-16 rounded-2xl border-2 ${b ? 'border-pink-400 bg-pink-500/20 text-white' : 'border-slate-700 bg-slate-800/60 text-slate-400'} flex flex-col items-center justify-center transition-all">
+                    <span class="text-xl">${b ? '👏' : '🤫'}</span>
+                    <span class="font-en text-[10px] font-bold mt-1">${i + 1}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="mus-mcq-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto"></div>
+          </div>
+        `;
+
+        window._playBeatDemo = () => {
+          beats.forEach((b, i) => {
+            setTimeout(() => {
+              const el = document.getElementById(`mus-beat-box-${i}`);
+              if (el) {
+                el.classList.add('scale-110', 'ring-2', 'ring-white');
+                setTimeout(() => el.classList.remove('scale-110', 'ring-2', 'ring-white'), 260);
+              }
+              if (b) AudioFX.clap();
+              else AudioFX.tone(240, 0.05, 'sine', 0.03);
+            }, i * 380);
+          });
+        };
+
+        const allOpts = [
+          { text: correctAnswer, correct: true },
+          ...wrongOptions.map(w => ({ text: w, correct: false }))
+        ].sort(() => Math.random() - 0.5);
+
+        const wrap = document.getElementById('mus-mcq-wrap');
+        allOpts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.dir = 'ltr';
+          btn.className = 'opt-btn p-4 rounded-2xl bg-slate-800 hover:bg-pink-600/25 border border-slate-700 hover:border-pink-400 font-en font-black text-base text-white transition';
+          btn.textContent = opt.text;
+          btn.onclick = () => {
+            btn.classList.add(opt.correct ? 'border-emerald-400' : 'border-rose-400');
+            submitStepResult({
+              isCorrect: opt.correct,
+              points: opt.correct ? 33 : 0,
+              explanation: isFirst
+                ? 'إيقاع متقن! صفقنا 3 نبضات من أصل 4 نبضات متساوية في المازورة، وهذا يمثل الكسر 3/4.'
+                : 'ممتاز! صفقنا 4 نبضات من أصل 8 نبضات متساوية، أي 4/8 والتي تساوي 1/2 (نصف الإيقاع).'
+            });
+          };
+          wrap.appendChild(btn);
+        });
+
+        AppState.currentTaskRevealFn = () => {
+          wrap.querySelectorAll('button').forEach(b => {
+            if (b.textContent.trim() === correctAnswer) b.classList.add('bg-emerald-600', 'border-white');
+          });
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: isFirst ? '3 صفقات من 4 نبضات = 3/4.' : '4 صفقات من 8 نبضات = 4/8 = 1/2.'
+          });
+        };
+      } else {
+        // Task 3: Interactive 6-Beat Rhythm Composer for 2/3
+        const totalBeats = 6;
+        const targetClaps = 4; // 4/6 = 2/3
+        let activeBeats = new Set([0, 1]);
+
+        box.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div>
+              <span class="text-xs font-extrabold text-pink-400">النشاط 3: تأليف إيقاع كسري (Rhythm Composer)</span>
+              <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1">
+                لديك مازورة من <span class="text-pink-300">6 نبضات متساوية</span>؛ فعّل الصفقات بحيث تمثل <span dir="ltr" class="font-en text-amber-300">2/3</span> من المازورة!
+              </h3>
+            </div>
+            <div id="composer-pads" class="flex flex-wrap items-center justify-center gap-3"></div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button onclick="window._playUserRhythm()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-pink-200 font-bold text-xs border border-pink-400/30">▶️ استمع لإيقاعك</button>
+              <button onclick="window._verifyComposedRhythm()" class="px-7 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-extrabold text-sm shadow-lg">تأكيد الإيقاع ✓</button>
+            </div>
+          </div>
+        `;
+
+        const renderPads = () => {
+          const wrap = document.getElementById('composer-pads');
+          wrap.innerHTML = Array.from({ length: totalBeats }).map((_, i) => {
+            const on = activeBeats.has(i);
+            return `<button onclick="window._toggleBeatPad(${i})" class="w-16 h-20 rounded-2xl border-2 flex flex-col items-center justify-center transition ${on ? 'bg-pink-600 border-white text-white shadow-lg' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+              <span class="text-2xl">${on ? '👏' : '🤫'}</span>
+              <span class="text-[11px] font-bold mt-1">نبضة ${i + 1}</span>
+            </button>`;
+          }).join('');
+        };
+
+        window._toggleBeatPad = (i) => {
+          if (activeBeats.has(i)) activeBeats.delete(i);
+          else {
+            activeBeats.add(i);
+            AudioFX.clap();
+          }
+          renderPads();
+        };
+
+        window._playUserRhythm = () => {
+          for (let i = 0; i < totalBeats; i++) {
+            setTimeout(() => {
+              if (activeBeats.has(i)) AudioFX.clap();
+              else AudioFX.tone(240, 0.05, 'sine', 0.03);
+            }, i * 340);
+          }
+        };
+
+        window._verifyComposedRhythm = () => {
+          const ok = activeBeats.size === targetClaps;
+          submitStepResult({
+            isCorrect: ok,
+            points: ok ? 34 : 0,
+            explanation: ok
+              ? 'إيقاع متوازن ورائع! 4 صفقات من أصل 6 نبضات تساوي 4/6 وتكافئ الكسر 2/3.'
+              : `لتمثيل الكسر 2/3 من 6 نبضات نحتاج إلى 4 صفقات (لأن 2/3 = 4/6)، بينما اخترت ${activeBeats.size} صفقات.`
+          });
+        };
+
+        AppState.currentTaskRevealFn = () => {
+          activeBeats = new Set([0, 1, 3, 4]);
+          renderPads();
+        };
+        AppState.currentTaskExplainFn = () => {
+          submitStepResult({
+            isCorrect: true,
+            points: 0,
+            explanation: '2/3 × 6 نبضات = 4 صفقات في المازورة.'
+          });
+        };
+
+        renderPads();
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 6: INTERPERSONAL INTELLIGENCE (الذكاء الاجتماعي)
+       ============================================================================ */
+    function renderChallenge6Interpersonal(box, step) {
+      const scenarios = [
+        {
+          tag: 'النشاط 1: تقاسم البيتزا بعدالة بين الأصدقاء',
+          question: 'طلبت مجموعة من 4 أصدقاء فطيرة بيتزا مقسمة إلى 8 شرائح متساوية. أكل كريم 2/8، وأكلت سلمى 3/8، وأكل طارق 1/8. ما الكسر المتبقي من البيتزا لصديقتهم الرابعة ليلى؟',
+          visualHTML: createFractionCircleSVG(6, 8, 130, '#06B6D4'),
+          options: [
+            { text: '2/8 (وتكافئ 1/4 من البيتزا)', correct: true },
+            { text: '3/8 (ثلاث شرائح)', correct: false },
+            { text: '6/8 (ست شرائح)', correct: false },
+            { text: '1/8 (شريحة واحدة)', correct: false }
+          ],
+          explanation: 'تعاون رائع! مجموع ما أكله الأصدقاء الثلاثة = 2/8 + 3/8 + 1/8 = 6/8، ويتبقى لليلى 8/8 - 6/8 = 2/8 أي 1/4 البيتزا.'
+        },
+        {
+          tag: 'النشاط 2: حل خلاف داخل فريق العمل باستخدام الكسور المتكافئة',
+          question: 'أعدّ فريقان كعكتين متطابقتين في الحجم: قطّع الفريق الأول كعكته إلى 6 قطع ووزّع 4 قطع (4/6)، وقطّع الفريق الثاني كعكته إلى 3 قطع ووزّع قطعتين (2/3). قال أحد الطلاب إن الفريق الأول وزّع كمية أكبر؛ كيف يحل الفريق هذا النقاش؟',
+          options: [
+            { text: 'الفريقان وزّعا الكمية نفسها تماماً لأن الكسرين 4/6 و 2/3 متكافئان', correct: true },
+            { text: 'الفريق الأول وزّع أكثر لأن العدد 4 أكبر من 2', correct: false },
+            { text: 'الفريق الثاني وزّع أكثر لأن القطع أكبر حجماً', correct: false },
+            { text: 'لا يمكن المقارنة بين الكعكتين', correct: false }
+          ],
+          explanation: 'حل عادل ودقيق! بتبسيط الكسر 4/6 بقسمة البسط والمقام على 2 نحصل على 2/3، فالفريقان تشاركا نفس المقدار بالضبط.'
+        },
+        {
+          tag: 'النشاط 3: توزيع المسؤوليات في مشروع الصف',
+          question: 'اتفق طلاب الفصل (20 طالباً) على تنظيم معرض الرياضيات: تولّى 2/5 الطلاب إعداد الوسائل البصرية، وتولّى 2/5 تنظيم المسابقات. ما الكسر الذي يمثل فريق استقبال الضيوف؟',
+          options: [
+            { text: '1/5 من طلاب الفصل (4 طلاب)', correct: true },
+            { text: '2/5 من طلاب الفصل (8 طلاب)', correct: false },
+            { text: '4/5 من طلاب الفصل (16 طالباً)', correct: false },
+            { text: '3/5 من طلاب الفصل (12 طالباً)', correct: false }
+          ],
+          explanation: 'تخطيط جماعي متكامل! 2/5 + 2/5 = 4/5، ويتبقى من الواحد الصحيح (5/5 - 4/5 = 1/5) لفريق الاستقبال.'
+        }
+      ];
+      renderStandardMCQ(box, scenarios[step]);
+    }
+
+    /* ============================================================================
+       CHALLENGE 7: INTRAPERSONAL INTELLIGENCE (الذكاء الذاتي)
+       Personal reflections are NEVER marked right or wrong!
+       ============================================================================ */
+    function renderChallenge7Intrapersonal(box, step) {
+      if (step === 0) {
+        // Reflective Question 1 (No Right/Wrong)
+        const concepts = [
+          { title: 'فهم معنى الكسر وتمثيله بصرياً (Visual Models)', note: 'أنت تتعلم بوضوح عندما ترى الأجزاء مقسمة أمامك في أشكال هندسية.' },
+          { title: 'التمييز بين البسط والمقام (Numerator & Denominator)', note: 'تمتلك أساساً مفاهيمياً متيناً يربط الرموز الرياضية بمعناها الدقيق.' },
+          { title: 'مقارنة الكسور والكسور المتكافئة (Comparing & Equivalent)', note: 'لديك قدرة تحليلية ممتازة على إدراك العلاقات النسبية بين الكسور.' },
+          { title: 'جمع وطرح الكسور ذات المقام الموحد (Operations)', note: 'تتقن تطبيق القواعد الحسابية بخطوات منظمة وثابتة.' }
+        ];
+
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-400">النشاط 1: التأمل في نقاط القوة الشخصية</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-bold">إجابة تأملية شخصية (لا توجد إجابة خاطئة)</span>
+            </div>
+            <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white">
+              أيّ مفهوم من مفاهيم درس الكسور تشعر أنك تفهمه وتتقنه بشكل أفضل؟
+            </h3>
+            <div class="grid grid-cols-1 gap-3" id="intra-c1-opts"></div>
+          </div>
+        `;
+        const wrap = document.getElementById('intra-c1-opts');
+        concepts.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn text-right p-4 rounded-2xl bg-slate-800/85 hover:bg-indigo-600/25 border border-slate-700 hover:border-indigo-400 text-white font-bold text-sm sm:text-base transition';
+          btn.textContent = c.title;
+          btn.onclick = () => {
+            AppState.reflectionNotes.strongestConcept = c.title;
+            submitStepResult({
+              isCorrect: true,
+              isReflective: true,
+              points: 33,
+              explanation: `وعي ذاتي رائع! ${c.note}`
+            });
+          };
+          wrap.appendChild(btn);
+        });
+        AppState.currentTaskExplainFn = () => showToast('هذا السؤال مخصص لتقييم الطالب الذاتي دون إجابة نموذجية واحدة.');
+      } else if (step === 1) {
+        // Independent Problem Solving Check
+        renderStandardMCQ(box, {
+          tag: 'النشاط 2: التحدي الفردي المستقل (Independent Practice)',
+          question: 'اختبر نفسك بهدوء وبشكل مستقل: ما ناتج طرح الكسرين المتشابهين: 7/9 - 4/9 ؟',
+          options: [
+            { text: '3/9 (ويساوي 1/3 في أبسط صورة)', correct: true },
+            { text: '3/0 (لأن 9 - 9 = 0)', correct: false },
+            { text: '11/9 (جمعنا البسطين)', correct: false },
+            { text: '4/9 (بقي الكسر الثاني)', correct: false }
+          ],
+          explanation: 'أحسنت الاعتماد على نفسك! طرحنا البسطين (7 - 4 = 3) وأبقينا المقام 9 ثابتاً، ثم بسّطنا 3/9 إلى 1/3.'
+        });
+      } else {
+        // Reflective Question 2: Identifying Difficulty & Improvement Plan (No Right/Wrong)
+        const plans = [
+          {
+            diff: 'أجد صعوبة أحياناً في إيجاد الكسور المتكافئة — وسأتدرّب برسم أشرطة الكسور وتقسيمها.',
+            reply: 'خطة عملية ذكية! الرسم البصري يجعل الكسور المتكافئة واضحة وملموسة.'
+          },
+          {
+            diff: 'أحتاج لمزيد من التركيز عند مقارنة كسرين مختلفي المقام — وسأستخدم النماذج الدائرية للمقارنة.',
+            reply: 'تحديد نقطة التطوير بدقة هو نصف الطريق نحو إتقانها!'
+          },
+          {
+            diff: 'أرغب في التدرّب أكثر على المسائل الحياتية الكلامية — وسأحل مسألتين يومياً خطوة بخطوة.',
+            reply: 'الممارسة اليومية المنتظمة ستجعل المسائل الحياتية ممتعة وسهلة جداً لك.'
+          }
+        ];
+
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-400">النشاط 3: تحديد مجالات التحسين وخطة التطوير</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-bold">تأمل ذاتي بدون تقييم صواب/خطأ</span>
+            </div>
+            <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white">
+              ما الجزء الذي يحتاج منك إلى تدريب إضافي في الكسور، وكيف ستطوّر نفسك فيه؟
+            </h3>
+            <div class="grid grid-cols-1 gap-3" id="intra-c3-opts"></div>
+          </div>
+        `;
+        const wrap = document.getElementById('intra-c3-opts');
+        plans.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn text-right p-4 rounded-2xl bg-slate-800/85 hover:bg-indigo-600/25 border border-slate-700 hover:border-indigo-400 text-white font-bold text-sm sm:text-base transition';
+          btn.textContent = p.diff;
+          btn.onclick = () => {
+            AppState.reflectionNotes.growthArea = p.diff;
+            submitStepResult({
+              isCorrect: true,
+              isReflective: true,
+              points: 34,
+              explanation: p.reply
+            });
+          };
+          wrap.appendChild(btn);
+        });
+        AppState.currentTaskExplainFn = () => showToast('هذا السؤال يعزز التفكير فوق المعرفي (Metacognition) لدى الطالب.');
+      }
+    }
+
+    /* ============================================================================
+       CHALLENGE 8: NATURALISTIC INTELLIGENCE (الذكاء الطبيعي)
+       ============================================================================ */
+    function renderChallenge8Naturalistic(box, step) {
+      if (step === 0) {
+        // Orange Fruit Segments SVG
+        const orangeSVG = `
+          <svg viewBox="0 0 150 150" class="w-36 h-36 mx-auto">
+            <circle cx="75" cy="75" r="62" fill="#EA580C" stroke="#FED7AA" stroke-width="4"/>
+            <circle cx="75" cy="75" r="54" fill="#FFF7ED"/>
+            ${Array.from({ length: 8 }).map((_, i) => {
+              const a1 = (i * 45 + 4) * Math.PI / 180;
+              const a2 = ((i + 1) * 45 - 4) * Math.PI / 180;
+              const r = 48;
+              const x1 = 75 + r * Math.cos(a1), y1 = 75 + r * Math.sin(a1);
+              const x2 = 75 + r * Math.cos(a2), y2 = 75 + r * Math.sin(a2);
+              const present = i < 5;
+              return `<path d="M75,75 L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${present ? '#F97316' : '#E2E8F0'}"/>`;
+            }).join('')}
+          </svg>
+        `;
+        renderStandardMCQ(box, {
+          tag: 'النشاط 1: الكسور في الفواكه المقسمة طبيعياً',
+          question: 'قُطعت ثمرة برتقال عرضياً إلى 8 فصوص متساوية، وتبقّى منها 5 فصوص برتقالية اللون؛ ما الكسر الذي يمثل الفصوص المتبقية؟',
+          visualHTML: orangeSVG,
+          options: [
+            { text: '5/8 (خمسة أثمان البرتقالة)', correct: true },
+            { text: '3/8 (ثلاثة أثمان البرتقالة)', correct: false },
+            { text: '5/3 (خمسة أثلاث)', correct: false },
+            { text: '8/5 (ثمانية أخماس)', correct: false }
+          ],
+          explanation: 'ملاحظة طبيعية دقيقة! عدد الفصوص المتبقية 5 من أصل 8 فصوص متساوية، فيكون الكسر 5/8.'
+        });
+      } else if (step === 1) {
+        // 5-Petal Flower Symmetry SVG
+        const flowerSVG = `
+          <svg viewBox="0 0 160 150" class="w-36 h-36 mx-auto">
+            ${Array.from({ length: 5 }).map((_, i) => {
+              const deg = i * 72;
+              const hasDew = i < 2;
+              return `
+                <g transform="translate(80,75) rotate(${deg})">
+                  <ellipse cx="0" cy="-34" rx="15" ry="26" fill="${hasDew ? '#38BDF8' : '#F472B6'}" stroke="#FDF2F8" stroke-width="2"/>
+                  ${hasDew ? `<circle cx="0" cy="-38" r="5" fill="#E0F2FE"/>` : ''}
+                </g>
+              `;
+            }).join('')}
+            <circle cx="80" cy="75" r="14" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
+          </svg>
+        `;
+        renderStandardMCQ(box, {
+          tag: 'النشاط 2: التناظر الكسري في بتلات الزهور',
+          question: 'تتكوّن هذه الزهرة البرية من 5 بتلات متماثلة، تحمل بتلتان منها قطرات الندى الصباحي (باللون الأزرق). ما الكسر الذي يمثل البتلات الجافة (غير المغطاة بالندى)؟',
+          visualHTML: flowerSVG,
+          options: [
+            { text: '3/5 (ثلاثة أخماس البتلات)', correct: true },
+            { text: '2/5 (خُمسا البتلات)', correct: false },
+            { text: '2/3 (ثلثا البتلات)', correct: false },
+            { text: '5/5 (الزهرة كاملة)', correct: false }
+          ],
+          explanation: 'أحسنت الانتباه للسؤال! البتلات التي تحمل الندى 2/5، أما البتلات الجافة فهي 5/5 - 2/5 = 3/5.'
+        });
+      } else {
+        // Botanical Garden Ecological Observation
+        renderStandardMCQ(box, {
+          tag: 'النشاط 3: تخطيط الحديقة البيئية المدرسية',
+          question: 'قُسّمت حديقة المدرسة إلى 12 حوضاً زراعياً متساوياً: زُرع 4/12 منها بأشجار الزيتون، وزُرع 5/12 بالنباتات العطرية، وزُرع الباقي بالأزهار. ما الكسر الذي يمثل أحواض الأزهار في أبسط صورة؟',
+          options: [
+            { text: '3/12 ويكافئ 1/4 الحديقة', correct: true },
+            { text: '9/12 ويكافئ 3/4 الحديقة', correct: false },
+            { text: '2/12 ويكافئ 1/6 الحديقة', correct: false },
+            { text: '4/12 ويكافئ 1/3 الحديقة', correct: false }
+          ],
+          explanation: 'استكشاف بيئي ورياضي ممتاز! مجموع ما زُرع بالزيتون والنباتات العطرية = 4/12 + 5/12 = 9/12، فيتبقى للأزهار 12/12 - 9/12 = 3/12 = 1/4.'
+        });
+      }
+    }
+
+    /* ============================================================================
+       SHARED STANDARD MCQ RENDERER WITH TEACHER REVEAL HOOKS
+       ============================================================================ */
+    function renderStandardMCQ(box, { tag, question, visualHTML = '', options, explanation }) {
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <span class="text-xs font-extrabold text-sky-400">${tag}</span>
+            <h3 class="projector-text-lg text-lg sm:text-xl font-black text-white mt-1 leading-relaxed">${question}</h3>
+          </div>
+          ${visualHTML}
+          <div id="std-mcq-options" class="grid grid-cols-1 gap-3 pt-1"></div>
+        </div>
+      `;
+
+      const wrap = document.getElementById('std-mcq-options');
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.dataset.correct = opt.correct ? '1' : '0';
+        btn.className = 'opt-btn group text-right p-4 rounded-2xl bg-slate-800/85 hover:bg-sky-600/25 border border-slate-700 hover:border-sky-400 text-slate-100 text-sm sm:text-base font-bold transition flex items-center gap-3.5';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-900 group-hover:bg-sky-600 text-slate-300 group-hover:text-white font-black text-sm flex items-center justify-center shrink-0 transition">
+            ${letters[i] || i + 1}
+          </span>
+          <span class="flex-1">${opt.text}</span>
+        `;
+        btn.onclick = () => {
+          if (AppState.paused) {
+            showToast('النشاط متوقف مؤقتاً من قِبل المعلم');
+            return;
+          }
+          btn.classList.add(opt.correct ? 'border-emerald-400' : 'border-rose-400', opt.correct ? 'bg-emerald-500/20' : 'bg-rose-500/20');
+          submitStepResult({
+            isCorrect: opt.correct,
+            points: opt.correct ? 34 : 0,
+            explanation
+          });
+        };
+        wrap.appendChild(btn);
+      });
+
+      AppState.currentTaskRevealFn = () => {
+        wrap.querySelectorAll('button').forEach(b => {
+          if (b.dataset.correct === '1') {
+            b.classList.add('border-emerald-400', 'bg-emerald-500/25', 'ring-2', 'ring-emerald-400');
+          }
+        });
+      };
+
+      AppState.currentTaskExplainFn = () => {
+        submitStepResult({
+          isCorrect: true,
+          points: 0,
+          explanation
+        });
+      };
+    }
+
+    /* ============================================================================
+       11. RESULTS DASHBOARD, RADAR SVG & ACHIEVEMENT CERTIFICATE
+       ============================================================================ */
+    function renderResultsDashboard() {
+      const total = getTotalScore();
+      const completed = getCompletedChallengesCount();
+
+      document.getElementById('res-kpi-score').textContent = `${total} / 800`;
+      document.getElementById('res-kpi-completed').textContent = `${completed} / 8`;
+      document.getElementById('cert-score-val').textContent = `${total} / 800`;
+
+      const today = new Date();
+      document.getElementById('cert-date-val').textContent = today.toLocaleDateString('en-GB');
+
+      const data = INTELLIGENCES.map(intel => ({
+        ...intel,
+        score: AppState.scores[intel.key] !== null ? AppState.scores[intel.key] : 0,
+        attempted: AppState.scores[intel.key] !== null
+      }));
+
+      const sorted = [...data].sort((a, b) => b.score - a.score);
+      document.getElementById('res-kpi-top').textContent = sorted[0].score > 0 ? sorted[0].arName : 'ابدأ التحديات أولاً';
+
+      // Render Bars
+      document.getElementById('res-bars-list').innerHTML = data.map(item => `
+        <div>
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-1">
+            <div class="flex items-center gap-2 font-bold text-white">
+              <span>${item.icon}</span>
+              <span>${item.arName}</span>
+              <span class="font-en text-slate-400 text-xs hidden sm:inline">(${item.enName})</span>
+            </div>
+            <span class="font-en font-extrabold ${item.attempted ? 'text-white' : 'text-slate-500'}">
+              ${item.attempted ? `${item.score}%` : 'لم يُلعب'}
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div class="h-full rounded-full transition-all duration-700" style="width:${item.score}%; background-color:${item.color}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Radar SVG
+      renderResultsRadarSVG(data);
+    }
+
+    function renderResultsRadarSVG(items) {
+      const size = 320;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 104;
+      const count = items.length;
+      const angle = (i) => (Math.PI * 2 * i) / count - Math.PI / 2;
+
+      const rings = [0.25, 0.5, 0.75, 1].map(lvl => {
+        const pts = items.map((_, i) => {
+          const a = angle(i);
+          return `${(cx + maxR * lvl * Math.cos(a)).toFixed(1)},${(cy + maxR * lvl * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`;
+      }).join('');
+
+      const spokes = items.map((item, i) => {
+        const a = angle(i);
+        const x2 = cx + maxR * Math.cos(a);
+        const y2 = cy + maxR * Math.sin(a);
+        const lx = cx + (maxR + 28) * Math.cos(a);
+        const ly = cy + (maxR + 28) * Math.sin(a);
+        const label = item.arName.replace('الذكاء ', '');
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#E2E8F0" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="Cairo">${label}</text>
+        `;
+      }).join('');
+
+      const polyPts = items.map((item, i) => {
+        const a = angle(i);
+        const r = maxR * Math.max(0.08, item.score / 100);
+        return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      }).join(' ');
+
+      const dots = items.map((item, i) => {
+        const a = angle(i);
+        const r = maxR * Math.max(0.08, item.score / 100);
+        return `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="4.5" fill="${item.color}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+      }).join('');
+
+      document.getElementById('res-radar-container').innerHTML = `
+        <svg viewBox="0 0 ${size} ${size}" class="w-full h-full">
+          ${rings}
+          ${spokes}
+          <polygon points="${polyPts}" fill="rgba(56, 189, 248, 0.3)" stroke="#38BDF8" stroke-width="2.5"/>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function updateCertificateName(val) {
+      const target = document.getElementById('cert-student-name');
+      target.textContent = val.trim() ? val.trim() : 'طالب/ة الصف الإعدادي المتميز';
+    }
+
+    function copySummaryToClipboard() {
+      const name = document.getElementById('cert-student-name').textContent.trim();
+      const lines = [
+        '📐 THE MATH INTELLIGENCE CHALLENGE',
+        'الدرس: الكسور – فهم الكسور وتطبيقاتها (Fractions)',
+        `الطالب/ة: ${name}`,
+        `مجموع النقاط: ${getTotalScore()} / 800`,
+        '----------------------------------',
+        ...INTELLIGENCES.map(i => {
+          const s = AppState.scores[i.key];
+          return `• ${i.arName} (${i.enName}): ${s !== null ? s + '%' : 'لم يُستكمل'}`;
+        })
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ ملخص النتائج إلى الحافظة!');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================================
+       12. INITIALIZATION ON WINDOW LOAD
+       ============================================================================ */
+    window.onload = function () {
+      renderWelcomeIntelligences();
+      updateGlobalScoreUI();
+    };
+  </script>
+</body>
+</html>
